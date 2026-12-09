@@ -1,0 +1,10 @@
+name = "ospe"
+version = "0.1.0"
+defaultTargets = ["ospe"]
+
+[[lean_lib]]
+name = "OSPE"
+
+[[lean_exe]]
+name = "ospe"
+root = "Main"

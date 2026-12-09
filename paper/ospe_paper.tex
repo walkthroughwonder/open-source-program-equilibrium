@@ -1,0 +1,331 @@
+\documentclass[10pt]{article}
+
+\usepackage[margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=green!45!black,
+  urlcolor=blue!55!black,
+  pdftitle={Kernel-Verified Proof-Carrying Open-Source Program Equilibrium Under Finite Compute and Proof Bounds},
+  pdfauthor={Edwin Rosero}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\DeclareRobustCommand{\code}[1]{\ifmmode\text{\normalfont\ttfamily\small #1}\else{\normalfont\ttfamily\small #1}\fi}
+\DeclareRobustCommand{\codetiny}[1]{\ifmmode\text{\normalfont\ttfamily\footnotesize #1}\else{\normalfont\ttfamily\footnotesize #1}\fi}
+\newcommand{\us}{\_\penalty0\hskip0pt\relax}
+\newcommand{\actC}{\mathsf{C}}
+\newcommand{\actD}{\mathsf{D}}
+\newcommand{\GL}{\mathbf{GL}}
+\newcommand{\PA}{\mathsf{PA}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\title{\vspace{-1.5em}{\Large\bfseries Kernel-Verified Proof-Carrying Open-Source Program Equilibrium\\Under Finite Compute and Proof Bounds}}
+\author{Edwin Rosero\\{\small\href{https://github.com/walkthroughwonder/open-source-program-equilibrium}{\texttt{github.com/walkthroughwonder/open-source-program-equilibrium}}}}
+\date{60 Lean~4.36.0 Kernel Theorems (0 \code{sorry}, 0 Custom Axioms) \quad\textbar\quad Reproducibility: \code{./verify\us all.sh}}
+
+\begin{document}
+\maketitle
+\vspace{-1.4em}
+
+\begin{abstract}
+\noindent
+Open-source program equilibrium studies strategic interactions among agents that inspect each other's source code before acting. Existing analyses rely either on idealized provability logic ($\GL$ over unbounded $\PA$) or on unverified proof-length and simulation heuristics. We present a kernel-verified, zero-oracle formalization of bounded open-source program equilibrium in Lean~4.36.0. Starting directly from Barasz et al.~(2014), Critch~(2019), and Oesterheld~(2019, 2022), we prove L\"ob's theorem, modal fixed-point uniqueness, and Barasz et al.'s rank-0 impossibility theorem over \emph{arbitrary} transitive, conversely well-founded $\GL$ Kripke frames, then descend to a deterministic 11-constructor gas-bounded Core IR with native quoting and an explicit \emph{proof-carrying} architecture: untrusted proof search emits serializable derivation trees (\code{ProofTerm}, \code{DefProof}) verified at runtime by an independent zero-search kernel (\code{verifyProof}, \code{verifyDef}). All 21 soundness, completeness, unexploitability, and forged-proof rejection theorems are strictly constructive (\code{[propext, Quot.sound]} only). Under finite simulation depth $d \ge 1$, we prove a \emph{Timeout-Fallback Impossibility Dichotomy} showing that $(\epsilon\text{-}\code{GFB}_d, \epsilon\text{-}\code{GFB}_d)$ is never an exact Nash equilibrium under either timeout fallback ($\actD$ is strictly beaten by \code{CoopBot} for all $d \ge 2$ and by \code{DefectBot} at $d=1$; $\actC$ is exploited with probability 1 by \code{burn (sf+1) (ret D)}). We accurately characterize finite-depth \code{DefectBot}-resistance (proving Oesterheld's infinite-depth ceiling $\epsilon = 2/3$ fails at every finite $d \ge 1$, while a finite critical depth $d^*$ exists for every $\epsilon < 2/3$), prove the full infinite-depth randomized-deviation threshold $\epsilon \le \min((R{-}P)/(T{-}P), (2R{-}T{-}S)/(R{-}S))$ with Axelrod's $(3,5,1,0)$ counterexample, derive exact exponentially decaying $\eta(d,\epsilon)$-Nash bounds over all 1-ply mixed deviations under both correlated/additive and general independent-tape payoffs, and confirm genuine symmetric $d=2 \to d=3$ 2-player transitions at $\epsilon = 5/8$ over all $512$ bitstrings. Finally, seven standalone \code{QF\us LIA} SMT-LIB~2.6 CEGIS queries cross-checked by \code{Z3} and \code{cvc5} (40/40 faithfulness) and deterministic 1,200-pair (20,375-node) Hypothesis fuzzing pass with zero mismatches.
+\end{abstract}
+
+\section{Introduction and Explicit Scope}
+\label{sec:intro}
+
+In open-source game theory, agents $A(\ulcorner B \urcorner)$ and $B(\ulcorner A \urcorner)$ receive each other's source code before choosing actions in a one-shot Prisoner's Dilemma (PD) with payoffs $T > R > P > S$ and $2R \ge T + S$ (Oesterheld's standard additive PD: $(R, T, P, S) = (3, 4, 1, 0)$, satisfying $S + T = R + P = 4$). Three foundational lines of work characterize unexploitable open-source cooperation:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Modal Provability Logic ($\GL$):} Barasz et al.~\cite{barasz2014} model agents as modal formulas in G\"odel--L\"ob logic ($\GL$), proving uniqueness of modal fixed points, rank-0 impossibility of defecting against \code{CoopBot} while cooperating with \code{FairBot} (Theorem~4.7), and deductive-power limits across \code{CoopBot}, \code{DefectBot}, \code{FairBot}, \code{PrudentBot}, \code{WaitFairBot2}, \code{TrollBot}, and \code{JustBot}.
+  \item \textbf{Parametric Bounded L\"ob:} Critch~\cite{critch2019} replaces unbounded proof search with finite proof-length bounds, demonstrating that fixed budgets fail against padded fair opponents whereas length-scaled bounds $G(|\ulcorner B \urcorner|)$ restore mutual cooperation.
+  \item \textbf{Simulation-Based $\epsilon$-Grounding:} Oesterheld~\cite{oesterheld2019,oesterheld2022} replaces proof search with $\epsilon$-grounded simulation ($\epsilon$-\code{GFB}), establishing an exact infinite-depth Nash region against arbitrary mixed deviations and cross-paradigm compatibility with L\"obian agents.
+\end{enumerate}
+
+Implementing these constructions directly on concrete programs exposes three soundness hazards hidden by idealizations: (i) ad-hoc AST scrapers or external \code{peer\us cert} flags break zero-trust guarantees; (ii) omitting exact gas-accounting across proof--simulation boundaries admits silent ``gas-bomb'' exploits; and (iii) bounding recursive simulation at any finite depth $d$ destroys exact Nash equilibrium regardless of timeout fallback, reducing equilibrium to \code{DefectBot}-resistance plus an exponentially small $\eta(d,\epsilon)$-Nash regret.
+
+\newpage
+\paragraph{Explicit Scope Boundaries.}
+No claim outruns its kernel certificate:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \emph{Stratified reflection fragment:} Our internal verifiers (\code{verifyProof}, \code{verifyDef}) mechanize a decidable, sound two-level reflection fragment ($\PA \to \PA{+}1$) over the 11-constructor Core IR \code{Prog}, \emph{not} unbounded Peano Arithmetic theorem proving.
+  \item \emph{Structural proof size:} Critch's proof-length expansion uses exact AST derivation length (\code{ProofTerm.size}) with explicit diagonalization and simulation overheads ($\code{cDiag} = 4$, $\code{cSim} = 3$). Level-0 cooperation proof size (\code{bC}) and Level-1 $\PA{+}1$ defection proof size (\code{bD}) are bounded independently (Section~\ref{sec:coreir}).
+  \item \emph{Finite-depth timeout and gas-sensing scope:} In operational semantics \code{eval}, gas exhaustion (\code{none}) maps to default defection $\actD$~\cite{barasz2014,oesterheld2019}. Our $\eta(d,\epsilon)$-Nash bound (Theorem~\ref{thm:oesterheld-gen-d}) quantifies over all 1-ply mixed strategies (simulation-transparent behavioral opponents as in~\cite{oesterheld2019}), explicitly noting that gas-probing open-source opponents can distinguish top-level gas $G$ from simulated sub-gas $\text{sf}$.
+  \item \emph{Bounded CEGIS grammar:} SMT-LIB~2.6 \code{UNSAT} certificates cover all Core IR opponents up to AST depth 2 (13 symbolic nodes) within the modeled parameter domain; universal non-exploitability for arbitrary-size opponents is proved in Lean~4 (\code{OSPE/Soundness.lean}).
+\end{itemize}
+
+\section{General \texorpdfstring{$\GL$}{GL} Kripke Semantics and Modal Baseline (\texorpdfstring{\code{OSPE/GLModal.lean}}{OSPE/GLModal.lean})}
+\label{sec:gl}
+
+\code{OSPE/GLModal.lean} formalizes \emph{general} $\GL$ Kripke frames \code{GLFrame W} consisting of an arbitrary world type $W$ equipped with a transitive, conversely well-founded accessibility relation \code{rel : W -> W -> Prop} (converse well-foundedness \code{WellFounded rel} automatically implies irreflexivity, proved with zero axioms in \code{GLFrame.irrefl}). Over arbitrary \code{GLFrame W}, we prove via \code{WellFounded.induction}:
+\begin{itemize}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{L\"ob's Theorem (\code{gl\us lob\us theorem}, zero axioms):} If $\Box\varphi \to \varphi$ holds at every $w \in W$, then $\varphi$ holds at every $w \in W$.
+  \item \textbf{Modal Fixed-Point Uniqueness (\code{gl\us modal\us fixed\us point\us unique}):} For any formula $\varphi$ modalized in variable $0$, any two fixed points $p_1, p_2 : W \to \mathrm{Prop}$ coincide at every world $w \in W$.
+  \item \textbf{Barasz et al.~Theorem~4.7 (\code{barasz\us thm47\us rank0\us impossibility}):} A \emph{rank-0} modal agent $X$ is defined by a single-variable modalized formula $\varphi(p)$ referencing \emph{no third-party bots} (only its own opponent's action; e.g., \code{FairBot} is rank-0 and is unexploitable by \code{DefectBot}). In every $\GL$ frame $(W, F)$, any rank-0 modal agent $X$ that cooperates with \code{FairBot} at all worlds must also cooperate with \code{CoopBot} at all worlds---hence no rank-0 modal agent can cooperate with \code{FairBot} while defecting against \code{CoopBot}, necessitating rank-1 agents such as \code{PrudentBot} (which references \code{DefectBot}).
+\end{itemize}
+
+To evaluate the canonical $6\times 6$ Barasz et al.\ matrix, we instantiate \code{GLFrame} on the ordinal chain \code{natChainFrame = (Nat, <)} and prove exact semantic equivalence between the executable boolean evaluator \code{evalGL} and general \code{satGL} (\code{evalGL\us iff\us satGL\us natChain}). By Boolos's letterless normal-form theorem for $\GL$~\cite{boolos1993}, closed (letterless) modal sentences---including all seven canonical bots below, which contain zero free propositional atoms---have truth values in any finite $\GL$ frame depending solely on a world's modal height $\mathrm{rank}(w) \in \mathbb{N}$; evaluation on $(\mathbb{N}, <)$ at $w=6$ therefore certifies their exact $\GL$ truth values across all finite $\GL$ frames (Table~\ref{tab:gl-matrix}). In particular, \code{WaitFairBot2} exhibits Barasz et al.~\S5's deductive-power limit (\code{gl\us PB\us vs\us WFB2\us limit}, \code{gl\us FB\us vs\us WFB2\us limit}), while \code{JustBot} matches \code{FairBot} identically across all modal agents (\code{gl\us JB\us equiv\us FB}) yet is exploited once we leave $\GL$ for Core IR source inspection.
+
+\begin{table}[t]
+\centering
+\caption{Canonical Barasz et al.~(2014) $6\times 6$ $\GL$ matrix at standard height $w=6$ (\code{OSPE/GLModal.lean}, payoffs $(3,4,1,0)$). By letterless rank invariance, evaluation on \code{natChainFrame} determines exact truth values across all finite $\GL$ frames. \code{JustBot} matches \code{FairBot} everywhere (\code{gl\us JB\us equiv\us FB}).}
+\label{tab:gl-matrix}
+\smallskip
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Row \textbackslash\ Col} & \textbf{CoopBot} & \textbf{DefectBot} & \textbf{FairBot} & \textbf{PrudentBot} & \textbf{WaitFairBot2} & \textbf{TrollBot} \\
+\midrule
+\textbf{CoopBot}      & $\actC,\actC\;(3,3)$ & $\actC,\actD\;(0,4)$ & $\actC,\actC\;(3,3)$ & $\actC,\actD\;(0,4)$ & $\actC,\actC\;(3,3)$ & $\actC,\actC\;(3,3)$ \\
+\textbf{DefectBot}    & $\actD,\actC\;(4,0)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ \\
+\textbf{FairBot}      & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ & $\actC,\actC\;(3,3)$ & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ \\
+\textbf{PrudentBot}   & $\actD,\actC\;(4,0)$ & $\actD,\actD\;(1,1)$ & $\actC,\actC\;(3,3)$ & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ \\
+\textbf{WaitFairBot2} & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ \\
+\textbf{TrollBot}     & $\actC,\actC\;(3,3)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ & $\actD,\actD\;(1,1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Proof-Carrying Core IR and Soundness Kernel}
+\label{sec:coreir}
+
+\subsection{Deterministic Gas-Bounded Core IR (\texorpdfstring{\code{OSPE/CoreIR.lean}}{OSPE/CoreIR.lean})}
+Agents are first-class values of an inductive AST \code{Prog} with 11 constructors:
+\[
+\begin{aligned}
+\code{Prog} \;::=\;& \code{ret}\;a \mid \code{eqSelf}\;t\;f \mid \code{eqProg}\;\text{tgt}\;t\;f \mid \code{seqNoop}\;\text{tag}\;b \mid \code{burn}\;k\;b \\
+&\mid \code{ifSim}\;\text{sf}\;c\;d\;\text{to} \mid \code{ifCoin}\;n\;\beta\;t\;f \mid \code{ifProve}\;B\;t\;f \\
+&\mid \code{ifProveParam}\;k\;\alpha\;t\;f \mid \code{ifProveAndDef}\;B_C\;B_D\;t\;f \mid \code{ifProveTarget}\;B\;\text{tgt}\;t\;f.
+\end{aligned}
+\]
+Operational semantics \code{evalBody(matchGas, self0, opp, cur, remGas, tau) : Option Action} is structurally terminating on \code{remGas : Nat} (\code{0 partial}), with $\code{eval}(G, p, q, \tau) \triangleq \code{evalBody}(G, p, q, p, G, \tau)$. On \code{ifCoin}, reading $\beta$ bits shifts $\tau$ by $\beta$ for fresh independent coin flips across nested calls. On \code{ifSim subFuel onC onD onTO} at $\code{remGas} = r + 1$, if $r = 0$ execution exhausts gas (\code{none}); otherwise with $r = r' + 1$ the inner simulation runs with remaining-gas-capped fuel $\text{sf}_{\text{eff}} = \min(\text{subFuel}, r')$, leaving $r - \text{sf}_{\text{eff}} \ge 1$ steps for continuation (\code{onC}/\code{onD}/\code{onTO}). This single rule preserves exact static-subfuel semantics whenever $\text{subFuel} \le r'$ while enabling a single symmetric $\epsilon$-\code{GFB} program to recurse cleanly to arbitrary finite depth $d \ge 1$ at match gas $G = 3d$ (Section~\ref{sec:boundaries}). On \code{ifProveParam}, the Critch bound is $B_{\text{eff}} = k + \alpha\cdot(\code{astSize}(\text{self}_0) + \code{astSize}(\text{opp}))$.
+
+\subsection{Proof-Carrying Separation: Untrusted Search vs.\ Trusted Checker}
+Every proof-conditional instruction in \code{evalBody} executes a strict two-phase proof-carrying protocol:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Untrusted witness production:} \code{searchCoop} (Layer~0) emits an explicit serializable derivation tree $\pi : \code{ProofTerm}$ composed of \code{DirectProof}, \code{CondProof}, and \code{SimCondProof} nodes; \code{searchDef} (Layer~1, $\PA{+}1$ soundness reflection) emits $\delta : \code{DefProof}$ containing either a direct defection proof or a \code{refuteSound} contradiction witness.
+  \item \textbf{Independent zero-search checking:} \code{evalBody} validates $\pi$ and $\delta$ using \code{verifyProof} and \code{verifyDef}, checking structural correspondence against $(p, q)$, gas-cliff feasibility ($\text{st}_Q \le \text{sf}$ in \code{checkSimCond}), and structural derivation size $\code{ProofTerm.size}(\pi) \le B$ ($\code{cDiag} = 4$, $\code{cSim} = 3$). For \code{ifProveAndDef defP dpT}, \code{CondProof.size} computes \code{dpT.size + 2} (the Level-0 cooperation derivation counting the conditional gate and certified premise invocation), while the Level-1 $\PA{+}1$ defection tree size $\code{defP.size} \le B_D$ is enforced independently by \code{verifyDef} inside \code{checkCond}.
+\end{enumerate}
+
+\begin{theorem}[Independent Proof-Carrying Soundness, Completeness, and Unexploitability]
+\label{thm:soundness}
+\emergencystretch=2em
+All 21 theorems in \code{OSPE/Soundness.lean} are machine-checked in Lean~4.36.0 using strictly constructive axioms \code{[propext, Quot.sound]} (zero \code{Classical.choice}, zero \code{sorry}):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Universal Checker Soundness} (\code{verifyProof\us sound}, \code{verifyDef\us sound}): For every arbitrary untrusted $\pi : \code{ProofTerm}$ (resp.\ $\delta : \code{DefProof}$), all $p, q : \code{Prog}$, all $B, G \in \mathbb{N}$, and all $\tau$:
+  \[
+  \code{verifyProof}(B, G, p, q, \pi) = \mathsf{true} \implies \code{eval}(G, p, q, \tau) = \mathsf{some}\;\actC,
+  \]
+  \[
+  \code{verifyDef}(B, G, p, q, \delta) = \mathsf{true} \implies \code{eval}(G, p, q, \tau) = \mathsf{some}\;\actD.
+  \]
+  \item \textbf{Prover Completeness} (\code{searchCoop\us complete}, \code{searchDef\us complete}): Whenever some $\pi$ is accepted by \code{verifyProof}, \code{searchCoop} emits a verified $\pi'$ (and symmetrically for \code{searchDef} / \code{verifyDef}).
+  \item \textbf{Universal Forged-Proof Rejection} (\code{verifyProof\us rejects\us forged\us defectbot}, \code{verifyProof\us rejects\us forged\us gasbomb}): For every $\pi : \code{ProofTerm}$, \code{verifyProof} returns \code{false} for \code{DefectBot} (all $B, Q$, $G \ge 1$) and for \code{simBot sf} vs.\ \code{burn 3 (fairBot 12)} (all $B$, all $\text{sf} < 6$, all $G \ge \text{sf} + 2$).
+  \item \textbf{Universal Unexploitability} (\code{fairbot\us unexploitable}, \code{param\us lob\us unexploitable}, \code{prudentbot\us unexploitable}): For every opponent $Q : \code{Prog}$ of arbitrary size and every tape $\tau$, if \code{FairBot}, \code{ParamLobBot}, or \code{PrudentBot} cooperates against $Q$, then $\code{eval}(G, Q, A, \tau) = \mathsf{some}\;\actC$; moreover \code{PrudentBot} defects against \code{CoopBot} for all $G \ge 2$ (\code{prudentbot\us defects\us against\us coopbot}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Concrete serialized proof trees emitted by \code{searchCoop}/\code{searchDef} and checked by \code{verifyProof}/\code{verifyDef} (\code{verified\us results.json}), plus forged-proof rejections ($G=30$, GasBomb at $G=20$, $\text{sf}=2$).}
+\label{tab:witnesses}
+\smallskip
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}lcccY@{}}
+\toprule
+\textbf{Interaction / Attack} & \textbf{Size} & \textbf{Bound} & \textbf{Kernel} & \textbf{Serialized Proof Tree S-Expression} \\
+\midrule
+$\code{FairBot}_{12} \vdash \code{FairBot}_{12}$ & 8 & 12 & \codetiny{true} & \codetiny{(lobMutual (cProve (dRet C)) (cProve (dRet C)))} \\
+$\code{PrudentBot}_{14,10} \vdash \code{FairBot}_{12}\;(\actC)$ & 9 & 14 & \codetiny{true} & \codetiny{(lobMutual (cProve (dRet C)) (cPrudent (refutePA1 (dRet D) (dRet D)) (dRet C)))} \\
+$\code{PrudentBot}_{14,10} \vdash \code{FairBot}_{12}(\code{DB})\;(\actD)$ & 4 & 10 & \codetiny{true} & \codetiny{(refutePA1 (dRet D) (dRet D))} \\
+$\code{ParamLob}_{2,1} \vdash \code{Pad}_5(\code{ParamLob}_{2,1})$ & 13 & 13 & \codetiny{true} & \codetiny{(lobMutual (cNoop (cNoop (cNoop (cNoop (cNoop (cProveParam (dRet C))))))) (cProveParam (dRet C)))} \\
+$\code{FairBot}_{12} \vdash \code{EpsGFB}_{1/2,4}$ & 9 & 12 & \codetiny{true} & \codetiny{(lobSim (sCoin (dRet C) (sSim (dRet C))) (cProve (dRet C)))} \\
+\midrule
+Forged \code{DefectBot} proof & 1 & 100 & \codetiny{false} & \codetiny{(direct (dRet C))} --- rejected (\codetiny{verifyProof\us rejects\us forged\us defectbot}) \\
+Forged GasBomb (\code{simBot 2}) & 7 & 100 & \codetiny{false} & \codetiny{(lobSim (sSim (dRet C)) (cBurn (cProve (dRet C))))} --- rejected ($\text{st}_Q = 6 > \text{sf} = 2$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Phase Boundaries, Impossibility Dichotomy, and General-\texorpdfstring{$d$}{d} Oesterheld Theory}
+\label{sec:boundaries}
+
+\subsection{Critch Proof-Length, Padding, and Gas-Cliff Phase Transitions}
+We prove exact two-sided phase boundaries in \code{OSPE/Soundness.lean} (matching all Lean quantifiers verbatim):
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Critch Diagonalization Threshold} (\code{fairbot\us exact\us threshold}): For all $G \ge 2$ and $k \in \mathbb{N}$,
+  \[
+  \code{eval}(G, \code{fairBot}\;k, \code{fairBot}\;k, \tau) = \mathsf{some}\;\actC \iff k \ge 8
+  \]
+  (flipping sharply from $\actD$ at $k=7$ to $\actC$ at $k=8$).
+  \item \textbf{Fixed-Budget Collapse vs.\ Parametric Recovery} (\code{fixed\us fairbot\us impossibility}, \code{param\us lob\us universal\us padding}): For every fixed $k$ and $G \ge k + 3$, padding depth $L = k + 1$ breaks cooperation ($\code{FairBot}_{12}$ vs.\ $\code{padProg}\;L\;(\code{FairBot}_{30})$ flips from $(\actC,\actC)$ at $L \le 4$ to $(\actD,\actD)$ for $L \ge 5$). Conversely, $\code{padProg}\;L_1\;(\code{ParamLobBot}(2,1))$ and $\code{padProg}\;L_2\;(\code{ParamLobBot}(2,1))$ achieve $(\actC,\actC)$ for \emph{all} $L_1, L_2 \in \mathbb{N}$ at $G \ge \max(L_1, L_2) + 2$.
+  \item \textbf{Cross-Paradigm Gas Cliff} (\code{fairbot\us egfb\us gas\us cliff}, \code{naive\us sim\us exploited\us by\us gasbomb}): For $B \ge 9$, $G \ge \text{sf} + 4$, $\code{FairBot}_B$ vs.\ $\epsilon$-\code{GFB}(\text{sf}) yields probability-$1$ $(\actC,\actC)$ iff $\text{sf} \ge 2$, and $\code{burn}\;3\;(\code{FairBot}_{12})$ vs.\ $\code{SimBot}(\text{sf})$ flips at $\text{sf}=5 \to 6$. Omitting $\text{st}_Q \le \text{sf}$ in \code{searchCoopNaiveNoGasCheck} is exploited by \code{simBot 2} ($\text{st}_Q = 6 > 2$).
+\end{enumerate}
+
+\subsection{Timeout Dichotomy, Randomized Deviations, and \texorpdfstring{$\eta(d,\epsilon)$}{eta(d,eps)}-Nash (\texorpdfstring{\code{OSPE/Oesterheld.lean}}{OSPE/Oesterheld.lean})}
+
+With remaining-gas-capped \code{ifSim}, a \emph{single symmetric} program $E = \code{epsilonGFB}\;n\;\beta\;\text{sf}$ playing against itself $(E, E)$ at match gas $G = 3d$ ($\text{sf} \ge 3(d-1)$) terminates with zero timeouts and cooperates iff at least one of the first $d$ fresh $\beta$-bit chunks is $< n$ (\code{egfb\us symmetric\us self\us exact\us depth}). Let $q_d = 1 - (1-\epsilon)^d$ ($\epsilon = n/D \in (0, 1)$). Crucially, expected self-play payoff depends on whether players share a correlated tape or draw independent tapes:
+\[
+U_{\text{corr}}(d) = q_d R + (1 - q_d) P, \qquad
+U_{\text{indep}}(d) = q_d^2 R + q_d(1 - q_d)(S + T) + (1 - q_d)^2 P.
+\]
+In \code{oesterheld\us indep\us vs\us additive\us gap}, we prove the exact identity $U_{\text{indep}}(d) - U_{\text{corr}}(d) = q_d(1 - q_d)\bigl((S + T) - (R + P)\bigr)$; thus $U_{\text{indep}}(d) = U_{\text{corr}}(d)$ \emph{identically} on additive PD ($S + T = R + P$, including standard $(3,4,1,0)$; \code{oesterheld\us indep\us eq\us corr\us of\us additive}).
+
+\begin{theorem}[Timeout-Fallback Impossibility, Randomized Deviations, DefectBot-Resistance, and $\eta(d,\epsilon)$-Nash]
+\label{thm:oesterheld-gen-d}
+\emergencystretch=2em
+Let $S \le P < R < T$, $S + T \le 2R$, and $0 < n < D$ ($\epsilon = n/D \in (0, 1)$). All 23 theorems in \code{OSPE/Oesterheld.lean} are verified in exact \code{Nat} arithmetic:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+  \item \textbf{Timeout-Fallback Impossibility Dichotomy} (\code{oesterheld\us finite\us depth\us impossibility\us dichotomy}, \code{egfb\us vs\us coopbot\us always\us coop}, \code{egfb\us toC\us exploited\us by\us delayDefect}): Neither timeout fallback yields an exact Nash equilibrium at any finite $d \ge 1$:
+  \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=1pt]
+    \item Under fallback $\actD$, \code{DefectBot} strictly wins at $d=1$, while for every $d \ge 2$ \code{CoopBot} halts in 1 ply, elicits $(\actC,\actC)$ on every tape, and strictly earns $R > \max(U_{\text{corr}}(d), U_{\text{indep}}(d))$.
+    \item Under fallback $\actC$ (\code{epsilonGFB\us toC}), $\code{delayDefect}(\text{sf}) \triangleq \code{burn}\;(\text{sf}+1)\;(\code{ret}\;\actD)$ exploits it to $(\actC,\actD)$ (earning $T > R$) on \emph{every} tape for all $G \ge \text{sf} + 4$.
+  \end{itemize}
+  \item \textbf{Full Infinite-Depth Randomized-Deviation Bound} (\code{oesterheld\us randomized\us deviation\us iff}, \code{oesterheld\us threshold\us gap\us identity}, \code{oesterheld\us axelrod\us counterexample}): Every 1-ply mixed strategy $Q_p$ ($p = a/B \in [0, 1]$) earns at most $R$ against $\epsilon$-\code{GFB} iff
+  \[
+  \epsilon \le \min\!\left(\frac{R - P}{T - P},\;\frac{2R - T - S}{R - S}\right),
+  \quad\text{with exact gap}\quad
+  \frac{R - P}{T - P} - \frac{2R - T - S}{R - S} = \frac{(T - R)\bigl((S + T) - (R + P)\bigr)}{(T - P)(R - S)}.
+  \]
+  On Axelrod's non-additive PD $(R{=}3, T{=}5, P{=}1, S{=}0)$ at $\epsilon = 1/2 = (R{-}P)/(T{-}P)$, pure \code{DefectBot} ties ($3 = 3$) while a 50/50 randomizer earns $25/8 = 3.125 > 3$ (certified with zero axioms via \code{decide}).
+  \item \textbf{General-$d$ \code{DefectBot}-Resistance, Zero-Plateau, and Strict Ceiling} (\code{oesterheld\us general\us d\us db\us resist\us iff}, \code{oesterheld\us general\us d\us db\us resist\us monotone}, \code{oesterheld\us general\us d\us db\us resist\us strict\us ceiling}, \code{oesterheld\us two\us thirds\us impossible\us finite\us d}, \code{oesterheld\us small\us d\us zero\us plateau}, \code{oesterheld\us critical\us depth\us exists}): On correlated tapes or additive PD ($S + T = R + P$), $U_{\text{corr}}(d) \ge U_{\text{DB}}$ iff $(1 - (1-\epsilon)^d)(R - P) \ge \epsilon(T - P)$, which is strictly monotone in $d$. Across the entire small-$d$ plateau $d \le (T - P)/(R - P)$ (e.g., $d=1$ on $(3,4,1,0)$ and $d \in \{1,2\}$ on Axelrod's $(3,5,1,0)$), \emph{no} $\epsilon \in (0,1)$ resists \code{DefectBot}. Likewise, the infinite-depth ceiling $\epsilon = (R-P)/(T-P)$ ($\epsilon = 2/3$ on standard PD) fails at \emph{every} finite $d \ge 1$, whereas every strictly interior $\epsilon < (R-P)/(T-P)$ achieves \code{DefectBot}-resistance for all $d \ge d^*$ with constructive bound $d^* \le (D - n)^2(R - P) + 1$ (via \code{nat\us bernoulli\us ratio}).
+  \item \textbf{Exact $\eta(d,\epsilon)$-Nash Equilibrium} (\code{oesterheld\us eta\us nash\us bound}): Whenever $\epsilon \le \min\bigl(\frac{R-P}{T-P}, \frac{2R-T-S}{R-S}\bigr)$, every 1-ply mixed strategy $Q_p$ gains at most $\eta_{\text{corr}}(d,\epsilon)$ over $U_{\text{corr}}(d)$ and at most $\eta_{\text{indep}}(d,\epsilon)$ over $U_{\text{indep}}(d)$, where
+  \[
+  \eta_{\text{corr}}(d,\epsilon) = (1-\epsilon)^d(R - P), \qquad
+  \eta_{\text{indep}}(d,\epsilon) = (1-\epsilon)^d\Bigl[\bigl(1-(1-\epsilon)^d\bigr)(2R - T - S) + (1-\epsilon)^d(R - P)\Bigr],
+  \]
+  both tightly attained by \code{CoopBot} ($p=1$) and vanishing exponentially in $d$.
+\end{enumerate}
+\end{theorem}
+
+Table~\ref{tab:oesterheld} pairs the Lean-certified critical depths for \code{DefectBot}-resistance (\code{oesterheld\us concrete\us critical\us depths}, zero axioms) with exhaustive symmetric 2-player Core IR execution of $(E, E)$ where $E = \code{epsilonGFB}\;n\;\beta\;12$ at $G=6$ ($d=2$) and $G=9$ ($d=3$), explicitly evaluating both players $(\code{eval}\;G\;E\;E\;t, \code{eval}\;G\;E\;E\;t)$ across all $2^{d\beta}$ bitstrings. At $\epsilon = 5/8$, symmetric $(E, E)$ produces $(55, 0, 0, 9)$ at $d=2$ ($174/64 < 184/64$, failing \code{DefectBot}-resistance) and genuinely flips to $(485, 0, 0, 27)$ at $d=3$ (true 2-player payoff $1482/512 > 1472/512$, exact regret $\eta(3, 5/8) = 54/512 = 27/256$ against \code{CoopBot}). Live Core IR checks also confirm \code{CoopBot} achieves $(8,0,0,0)$ against $E$ at $G=9$, and \code{delayDefect 4} achieves $(0,8,0,0)$ against \code{epsilonGFB\us toC 5 3 4} at $G=20$. We likewise certify Oesterheld~(2022) Proposition~8 (\code{oesterheld\us prudentbot\us compat\us boundary}).
+
+\begin{table}[t]
+\centering
+\caption{Symmetric 2-player Core IR evaluation of $(E, E)$ ($E = \code{epsilonGFB}\;n\;\beta\;12$, additive PD $(3,4,1,0)$) at $G=6$ ($d=2$) and $G=9$ ($d=3$), reporting exact $(\actC\actC, \actD\actD)$ counts ($\actC\actD = \actD\actC = 0$), \code{DefectBot}-resistance ($\text{DB}_d$), and exact $\eta(3,\epsilon)$-Nash regret vs.\ \code{CoopBot} ($R=3$). ${}^\dagger$Impossibility at all finite $d \ge 1$ (Thm.~\ref{thm:oesterheld-gen-d}.3); ${}^\ddagger$outside $\epsilon \le 2/3$.}
+\label{tab:oesterheld}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}ccccccccc@{}}
+\toprule
+$\epsilon$ & \textbf{$d^*$} & \textbf{$d{=}2\;(\actC\actC,\actD\actD)$} & \textbf{$U_2$ vs.\ DB} & \textbf{$\text{DB}_2$} & \textbf{$d{=}3\;(\actC\actC,\actD\actD)$} & \textbf{$U_3$ vs.\ DB} & \textbf{$\text{DB}_3$} & \textbf{$\eta(3,\epsilon)$} \\
+\midrule
+$1/4$   & \textbf{2} & $(7,9)$   & $30/16 > 28/16$   & \codetiny{true}  & $(37,27)$   & $138/64 > 112/64$   & \codetiny{true}  & $54/64$ \\
+$1/2$   & \textbf{2} & $(3,1)$   & $10/4 \ge 10/4$   & \codetiny{true}  & $(7,1)$     & $22/8 > 20/8$       & \codetiny{true}  & $2/8$ \\
+$\mathbf{5/8}$ & \textbf{3} & $(55,9)$ & $174/64 < 184/64$ & \codetiny{false} & $(485,27)$ & $1482/512 > 1472/512$ & \codetiny{true} & $54/512$ \\
+$21/32$ & \textbf{4} & ---       & ---               & \codetiny{false} & ---         & ---                 & \codetiny{false} & $2(11/32)^3$ \\
+$2/3$   & $\infty^\dagger$ & --- & ---               & \codetiny{false} & ---         & ---                 & \codetiny{false} & $2/27$ \\
+$3/4$   & $\infty$   & $(15,1)$  & $46/16 < 52/16$   & \codetiny{false} & $(63,1)$    & $190/64 < 208/64$   & \codetiny{false} & ---${}^\ddagger$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Dual-Solver SMT-LIB~2.6 CEGIS and Differential Fuzzing}
+\label{sec:cegis}
+
+\code{scripts/cegis\us smt.py} encodes the entire 11-constructor Core IR grammar (including remaining-gas-capped \code{ifSim}) up to depth~2 (13 symbolic AST nodes) for exploit synthesis and depth-5 wrapper chains for deadlock synthesis into seven standalone \code{QF\us LIA} SMT-LIB~2.6 files (\code{smt/01\us *.smt2}--\code{07\us *.smt2}). Each file is solved independently by \code{Z3 5.0.0} CLI and \code{cvc5 1.4.2}, and every \code{SAT} model is executed directly inside the compiled Lean~4 binary (\code{ospe eval-batch}).
+
+Table~\ref{tab:cegis} summarizes all seven queries (7/7 dual-solver agreement: 4 \code{UNSAT}, 3 \code{SAT} runtime-confirmed in Lean~4). On \code{04\us synth\us exploit\us justbot}, both solvers autonomously synthesized nontrivial \code{PrudentBot}-wrapped (\code{ifProveAndDef}) attacks: \code{Z3} synthesized an explicit anti-\code{JustBot} check inside \code{ifProveAndDef 18 4} that cooperates with \code{FairBot\us 10} (satisfying \code{JustBot}'s proof check) while returning $\actD$ against \code{JustBot}, and \code{cvc5} synthesized a \code{FairBot\us 10}-recognizer wrapped inside \code{ifProveAndDef 10 4}---both confirmed $(\actC,\actD)$ in Lean~4. On \code{05} vs.\ \code{06}, both solvers synthesized gas-cliff exploits against the naive verifier (\code{Z3}: \code{(burn 0 (ifSim 0 (ret C) (ret C) (ret D)))}; \code{cvc5}: \code{(burn 7 (ifSim 3 (ret C) (ret C) (ret D)))}), while enabling $\text{st}_Q \le \text{sf}$ closes the entire 13-node grammar (\code{06}: dual-solver \code{UNSAT}).
+
+To rule out vacuous \code{UNSAT} over-constraints, 40 random concrete AST instantiations pass the SMT encoder faithfulness audit against the compiled Lean~4 binary (\textbf{40/40, 0 mismatches}). Independently, \code{scripts/diff\us fuzz.py} executes \textbf{1,200} deterministic Hypothesis-generated Core IR pairs (\textbf{20,375 AST nodes} across all 11 constructors) through both \code{ospe eval-batch} and \code{scripts/core\us ir\us ref.py} with \textbf{0 mismatches} and \textbf{0 runtime soundness violations}.
+
+\begin{table}[t]
+\centering
+\caption{Dual-solver \code{QF\us LIA} SMT-LIB~2.6 CEGIS verdicts (\code{Z3 5.0.0} CLI + \code{cvc5 1.4.2}) and Lean~4 binary confirmation.}
+\label{tab:cegis}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabularx}{\textwidth}{@{}llccY@{}}
+\toprule
+\textbf{SMT-LIB~2.6 Query} & \textbf{Defender} & \textbf{Z3} & \textbf{cvc5} & \textbf{Lean~4 Execution / Synthesized Witness} \\
+\midrule
+\codetiny{01\us exploit\us fairbot12} & \codetiny{FairBot\us 12} & \codetiny{unsat} & \codetiny{unsat} & Bounded non-exploitability certified (depth~2, 13 nodes) \\
+\codetiny{02\us exploit\us param\us lob} & \codetiny{ParamLob\us 2\us 1} & \codetiny{unsat} & \codetiny{unsat} & Bounded non-exploitability certified \\
+\codetiny{03\us exploit\us prudentbot} & \codetiny{PrudentBot\us 14\us 10} & \codetiny{unsat} & \codetiny{unsat} & Bounded non-exploitability certified \\
+\codetiny{04\us synth\us exploit\us justbot} & \codetiny{JustBot\us FB10} & \codetiny{sat} & \codetiny{sat} & \textbf{Z3:} \codetiny{(ifProveAndDef 18 4 (eqProg (ifProveTarget 10 (ifProve 10 (ret C) (ret D)) (ret C) (ret D)) (ret D) (ret C)) (ifProveAndDef 19 3 (ret C) (ret D)))} $\to (\actC,\actD)$; \textbf{cvc5:} \codetiny{(ifProveAndDef 10 4 (eqProg (ifProve 10 (ret C) (ret D)) (ret C) (ret D)) (ifSim 1 (ret C) (ret C) (ret D)))} $\to (\actC,\actD)$ \\
+\codetiny{05\us synth\us exploit\us naive\us sim} & \codetiny{Burn3\us FB12\us Naive} & \codetiny{sat} & \codetiny{sat} & \textbf{Z3:} \codetiny{(burn 0 (ifSim 0 (ret C) (ret C) (ret D)))}; \textbf{cvc5:} \codetiny{(burn 7 (ifSim 3 (ret C) (ret C) (ret D)))} $\to$ \codetiny{naive=1}, \codetiny{sound=0}, $\text{eval}(Q,A)=\actD$ \\
+\codetiny{06\us exploit\us sound\us burn3\us fairbot} & \codetiny{Burn3\us FB12\us Sound} & \codetiny{unsat} & \codetiny{unsat} & Adding $\text{st}_Q \le \text{sf}$ closes entire 13-node grammar \\
+\codetiny{07\us synth\us deadlock\us fairbot10\us vs\us param\us lob} & \codetiny{FB\us 10} vs.\ \codetiny{PL\us 2\us 1} & \codetiny{sat} & \codetiny{sat} & Both synthesized padded fair $Q^*$ yielding $\code{FB}_{10}\to(\actD,\actD)$ and $\code{ParamLob}_{2,1}\to(\actC,\actC)$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Zero-Trust Verification and Reproducibility}
+\label{sec:audit}
+
+Running \code{./verify\us all.sh} executes all five verification gates from a clean build (\code{lake clean \&\& lake build}, 60-theorem \code{AxiomAudit.lean}, Lean matrix/witness/boundary assertions, 7-query dual-solver \code{Z3}+\code{cvc5} synthesis + 40-AST faithfulness audit, 1,200-pair Hypothesis differential fuzzing, and 1-to-1 paper-parity check), writing all outputs to \code{verified\us results.json}. Table~\ref{tab:axioms} summarizes the complete 60-theorem Lean~4 kernel axiom audit.
+
+\begin{table}[t]
+\centering
+\caption{Complete Lean~4.36.0 \code{\#print axioms} audit (\code{OSPE/AxiomAudit.lean}): 60/60 theorems, 0 \code{sorryAx}, 0 custom axioms.}
+\label{tab:axioms}
+\smallskip
+\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\textwidth}{@{}lcYY@{}}
+\toprule
+\textbf{Lean~4 Module} & \textbf{Thms} & \textbf{Axiom Footprint} & \textbf{Headline Certified Results} \\
+\midrule
+\codetiny{OSPE/GLModal.lean} & 16 & 0 axioms on \codetiny{irrefl}/\codetiny{gl\us lob\us theorem}; \codetiny{propext}, \codetiny{Quot.sound}, (\codetiny{Classical.choice} on 2) & General \codetiny{GLFrame} L\"ob, fixed-point uniqueness, Thm.~4.7, \codetiny{natChainFrame} bridge, $6\times 6$ matrix \\
+\codetiny{OSPE/Soundness.lean} & 21 & \textbf{Strictly constructive:} \codetiny{propext}, \codetiny{Quot.sound} & \codetiny{verifyProof\us sound}, \codetiny{searchCoop\us complete}, forged rejection ($\text{sf}<6$), unexploitability, Critch/gas cliffs \\
+\codetiny{OSPE/Oesterheld.lean} & 23 & 0 axioms on \codetiny{decide} certs; \codetiny{propext}, \codetiny{Quot.sound}, (\codetiny{Classical.choice} on 12) & Symmetric $d$-depth exec, timeout dichotomy, additive/indep gap, randomized deviations + Axelrod, zero-plateau, DB-resist, $\eta(d,\epsilon)$-Nash \\
+\midrule
+\textbf{Total} & \textbf{60} & \textbf{0 \codetiny{sorryAx}, 0 custom axioms} & Verified end-to-end by \codetiny{./verify\us all.sh} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}
+\small
+\bibitem{barasz2014}
+M.~Barasz, P.~Christiano, B.~Fallenstein, M.~Herreshoff, P.~LaVictoire, and E.~Yudkowsky.
+\newblock Robust Cooperation in the Prisoner's Dilemma: Program Equilibrium via Provability Logic.
+\newblock \emph{arXiv:1401.5577}, 2014.
+
+\bibitem{critch2019}
+A.~Critch.
+\newblock A Parametric, Resource-Bounded Generalization of L\"ob's Theorem, and a Robust Cooperation Criterion for Open-Source Game Theory.
+\newblock \emph{Journal of Symbolic Logic}, 84(4):1368--1381, 2019. (Also \emph{arXiv:1602.04184}.)
+
+\bibitem{oesterheld2019}
+C.~Oesterheld.
+\newblock Robust Program Equilibrium.
+\newblock \emph{Theory and Decision}, 86(1):143--159, 2019.
+
+\bibitem{oesterheld2022}
+C.~Oesterheld.
+\newblock A Note on the Compatibility of Different Robust Program Equilibria of the Prisoner's Dilemma.
+\newblock \emph{arXiv:2211.05057}, 2022.
+
+\bibitem{boolos1993}
+G.~Boolos.
+\newblock \emph{The Logic of Provability}.
+\newblock Cambridge University Press, 1993.
+
+\bibitem{lean4}
+L.~de~Moura and S.~Ullrich.
+\newblock The Lean~4 Theorem Prover and Programming Language.
+\newblock In \emph{CADE-28}, LNCS 12699, pp.~625--635, 2021.
+\end{thebibliography}
+
+\end{document}

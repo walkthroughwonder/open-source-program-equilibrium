@@ -1,0 +1,1949 @@
+{
+  "lean_axiom_audit": {
+    "n_theorems_audited": 60,
+    "sorry_count": 0,
+    "custom_axiom_count": 0,
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "theorems": {
+      "OSPE.GLModal.GLFrame.irrefl": [],
+      "OSPE.GLModal.gl_lob_theorem": [],
+      "OSPE.GLModal.gl_modal_fixed_point_unique": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.barasz_thm47_rank0_impossibility": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.evalGL_iff_satGL_natChain": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_FB_vs_FB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_PB_vs_CB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_PB_vs_FB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_PB_vs_PB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_PB_vs_WFB2_limit": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_WFB2_vs_PB_limit": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_FB_vs_WFB2_limit": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_WFB2_vs_WFB2": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_TB_vs_CB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_TB_vs_PB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GLModal.gl_JB_equiv_FB": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.checkDirect_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.findDirect_complete": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.searchDef_complete": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.searchCoop_emits_verified": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.searchCoop_complete": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.verifyProof_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.searchCoop_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.verifyDef_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.searchDef_sound": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.verifyProof_rejects_forged_defectbot": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.verifyProof_rejects_forged_gasbomb": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.fairbot_unexploitable": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.param_lob_unexploitable": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.prudentbot_unexploitable": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.prudentbot_defects_against_coopbot": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.fairbot_exact_threshold": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.fixed_fairbot_impossibility": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.param_lob_universal_padding": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.fairbot_egfb_gas_cliff": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.justbot_exploited_witness": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Soundness.naive_sim_exploited_by_gasbomb": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.egfb_vs_defectbot_exact_count": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.egfb_symmetric_self_exact_depth": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.egfb_vs_coopbot_always_coop": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.egfb_toC_exploited_by_delayDefect": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_indep_vs_additive_gap": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_indep_eq_corr_of_additive": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_finite_depth_impossibility_dichotomy": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_nash_exact_boundary": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_threshold_gap_identity": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_randomized_deviation_iff": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_axelrod_counterexample": [],
+      "OSPE.Oesterheld.oesterheld_general_d_db_resist_iff": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_general_d_db_resist_monotone": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_general_d_db_resist_strict_ceiling": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_two_thirds_impossible_finite_d": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_small_d_zero_plateau": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.nat_bernoulli_ratio": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_critical_depth_exists": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_eta_nash_bound": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_finite_depth_impossibility_d1": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_finite_depth_boundary_d2": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ],
+      "OSPE.Oesterheld.oesterheld_concrete_critical_depths": [],
+      "OSPE.Oesterheld.oesterheld_prudentbot_compat_boundary": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  },
+  "lean_verified_matrices_and_boundaries": {
+    "gl_standard_world": 6,
+    "gl_modal_matrix": {
+      "CoopBot": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "DefectBot": {
+          "a": "C",
+          "b": "D",
+          "payoff": [
+            0,
+            4
+          ]
+        },
+        "FairBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "PrudentBot": {
+          "a": "C",
+          "b": "D",
+          "payoff": [
+            0,
+            4
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "TrollBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "JustBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        }
+      },
+      "DefectBot": {
+        "CoopBot": {
+          "a": "D",
+          "b": "C",
+          "payoff": [
+            4,
+            0
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "PrudentBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        }
+      },
+      "FairBot": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "PrudentBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        }
+      },
+      "PrudentBot": {
+        "CoopBot": {
+          "a": "D",
+          "b": "C",
+          "payoff": [
+            4,
+            0
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "PrudentBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        }
+      },
+      "WaitFairBot2": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "PrudentBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        }
+      },
+      "TrollBot": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "PrudentBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        }
+      },
+      "JustBot": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "FairBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "PrudentBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        },
+        "WaitFairBot2": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "TrollBot": {
+          "a": "D",
+          "b": "D",
+          "payoff": [
+            1,
+            1
+          ]
+        },
+        "JustBot": {
+          "a": "C",
+          "b": "C",
+          "payoff": [
+            3,
+            3
+          ]
+        }
+      }
+    },
+    "core_ir_matrix": {
+      "CoopBot": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "C",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "C",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "C"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "C",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "C",
+          "b": "C"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      },
+      "DefectBot": {
+        "CoopBot": {
+          "a": "D",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "CliqueBot": {
+        "CoopBot": {
+          "a": "D",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "FairBot_12": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "FairBot_12": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "C"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      },
+      "Pad5_FairBot_20": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "C"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "C"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "ParamLob_2_1": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "C"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "PrudentBot_14_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      },
+      "Pad5_ParamLob_2_1": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "C"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "PrudentBot_14_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "PrudentBot_14_10": {
+        "CoopBot": {
+          "a": "D",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "C"
+        },
+        "ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "C"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "JustBot_FB10": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "D"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      },
+      "TrollBot_10": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "D",
+          "b": "D"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "D",
+          "b": "C"
+        }
+      },
+      "SimBot_4": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "D",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "D",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "D",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "C"
+        },
+        "JustBot_FB10": {
+          "a": "C",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "D",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "D",
+          "b": "D"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      },
+      "EpsGFB_1_2_f4": {
+        "CoopBot": {
+          "a": "C",
+          "b": "C"
+        },
+        "DefectBot": {
+          "a": "C",
+          "b": "D"
+        },
+        "CliqueBot": {
+          "a": "C",
+          "b": "D"
+        },
+        "FairBot_12": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_FairBot_20": {
+          "a": "C",
+          "b": "D"
+        },
+        "ParamLob_2_1": {
+          "a": "C",
+          "b": "C"
+        },
+        "Pad5_ParamLob_2_1": {
+          "a": "C",
+          "b": "D"
+        },
+        "PrudentBot_14_10": {
+          "a": "C",
+          "b": "D"
+        },
+        "JustBot_FB10": {
+          "a": "C",
+          "b": "C"
+        },
+        "TrollBot_10": {
+          "a": "C",
+          "b": "D"
+        },
+        "SimBot_4": {
+          "a": "C",
+          "b": "C"
+        },
+        "EpsGFB_1_2_f4": {
+          "a": "C",
+          "b": "C"
+        }
+      }
+    },
+    "phase_boundaries": {
+      "fairbot_self_k_sweep": [
+        {
+          "k": 0,
+          "outcome": "D"
+        },
+        {
+          "k": 1,
+          "outcome": "D"
+        },
+        {
+          "k": 2,
+          "outcome": "D"
+        },
+        {
+          "k": 3,
+          "outcome": "D"
+        },
+        {
+          "k": 4,
+          "outcome": "D"
+        },
+        {
+          "k": 5,
+          "outcome": "D"
+        },
+        {
+          "k": 6,
+          "outcome": "D"
+        },
+        {
+          "k": 7,
+          "outcome": "D"
+        },
+        {
+          "k": 8,
+          "outcome": "C"
+        },
+        {
+          "k": 9,
+          "outcome": "C"
+        },
+        {
+          "k": 10,
+          "outcome": "C"
+        },
+        {
+          "k": 11,
+          "outcome": "C"
+        },
+        {
+          "k": 12,
+          "outcome": "C"
+        }
+      ],
+      "padding_L_sweep": [
+        {
+          "L": 0,
+          "fixed_FB12": [
+            "C",
+            "C"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 1,
+          "fixed_FB12": [
+            "C",
+            "C"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 2,
+          "fixed_FB12": [
+            "C",
+            "C"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 3,
+          "fixed_FB12": [
+            "C",
+            "C"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 4,
+          "fixed_FB12": [
+            "C",
+            "C"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 5,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 6,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 7,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 8,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 9,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "L": 10,
+          "fixed_FB12": [
+            "D",
+            "D"
+          ],
+          "param_Lob_2_1": [
+            "C",
+            "C"
+          ]
+        }
+      ],
+      "gas_cliff_sweep": [
+        {
+          "subFuel": 0,
+          "FB12_vs_eGFB": [
+            "D",
+            "C",
+            "D"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 1,
+          "FB12_vs_eGFB": [
+            "D",
+            "C",
+            "D"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 2,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 3,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 4,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 5,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "D",
+            "D"
+          ]
+        },
+        {
+          "subFuel": 6,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "C",
+            "C"
+          ]
+        },
+        {
+          "subFuel": 7,
+          "FB12_vs_eGFB": [
+            "C",
+            "C",
+            "C"
+          ],
+          "burn3_FB12_vs_Sim": [
+            "C",
+            "C"
+          ]
+        }
+      ]
+    },
+    "oesterheld_exact_enumeration": [
+      {
+        "eps": "1/4",
+        "num": 1,
+        "denom": 4,
+        "exact_coop_vs_DB": 1,
+        "coopbot_vs_e_d3_outcomes": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "sym_d2_outcomes": [
+          7,
+          0,
+          0,
+          9
+        ],
+        "total_tapes_d2": 16,
+        "sym_d3_outcomes": [
+          37,
+          0,
+          0,
+          27
+        ],
+        "total_tapes_d3": 64,
+        "db_payoff_num": 7,
+        "self_d2_payoff_num": 30,
+        "db_d2_payoff_num": 28,
+        "self_d3_payoff_num": 138,
+        "db_d3_payoff_num": 112,
+        "eta_d2_num": 18,
+        "eta_d3_num": 54,
+        "db_resist_d2": true,
+        "db_resist_d3": true,
+        "db_resist_inf": true
+      },
+      {
+        "eps": "1/2",
+        "num": 1,
+        "denom": 2,
+        "exact_coop_vs_DB": 1,
+        "coopbot_vs_e_d3_outcomes": [
+          2,
+          0,
+          0,
+          0
+        ],
+        "sym_d2_outcomes": [
+          3,
+          0,
+          0,
+          1
+        ],
+        "total_tapes_d2": 4,
+        "sym_d3_outcomes": [
+          7,
+          0,
+          0,
+          1
+        ],
+        "total_tapes_d3": 8,
+        "db_payoff_num": 5,
+        "self_d2_payoff_num": 10,
+        "db_d2_payoff_num": 10,
+        "self_d3_payoff_num": 22,
+        "db_d3_payoff_num": 20,
+        "eta_d2_num": 2,
+        "eta_d3_num": 2,
+        "db_resist_d2": true,
+        "db_resist_d3": true,
+        "db_resist_inf": true
+      },
+      {
+        "eps": "5/8",
+        "num": 5,
+        "denom": 8,
+        "exact_coop_vs_DB": 5,
+        "coopbot_vs_e_d3_outcomes": [
+          8,
+          0,
+          0,
+          0
+        ],
+        "sym_d2_outcomes": [
+          55,
+          0,
+          0,
+          9
+        ],
+        "total_tapes_d2": 64,
+        "sym_d3_outcomes": [
+          485,
+          0,
+          0,
+          27
+        ],
+        "total_tapes_d3": 512,
+        "db_payoff_num": 23,
+        "self_d2_payoff_num": 174,
+        "db_d2_payoff_num": 184,
+        "self_d3_payoff_num": 1482,
+        "db_d3_payoff_num": 1472,
+        "eta_d2_num": 18,
+        "eta_d3_num": 54,
+        "db_resist_d2": false,
+        "db_resist_d3": true,
+        "db_resist_inf": true
+      },
+      {
+        "eps": "3/4",
+        "num": 3,
+        "denom": 4,
+        "exact_coop_vs_DB": 3,
+        "coopbot_vs_e_d3_outcomes": [
+          4,
+          0,
+          0,
+          0
+        ],
+        "sym_d2_outcomes": [
+          15,
+          0,
+          0,
+          1
+        ],
+        "total_tapes_d2": 16,
+        "sym_d3_outcomes": [
+          63,
+          0,
+          0,
+          1
+        ],
+        "total_tapes_d3": 64,
+        "db_payoff_num": 13,
+        "self_d2_payoff_num": 46,
+        "db_d2_payoff_num": 52,
+        "self_d3_payoff_num": 190,
+        "db_d3_payoff_num": 208,
+        "eta_d2_num": 2,
+        "eta_d3_num": 2,
+        "db_resist_d2": false,
+        "db_resist_d3": false,
+        "db_resist_inf": false
+      }
+    ],
+    "oesterheld_critical_depths": [
+      {
+        "eps": "1/4",
+        "num": 1,
+        "denom": 4,
+        "strictly_below_2_3": true,
+        "critical_depth_d_star": 2
+      },
+      {
+        "eps": "1/2",
+        "num": 1,
+        "denom": 2,
+        "strictly_below_2_3": true,
+        "critical_depth_d_star": 2
+      },
+      {
+        "eps": "5/8",
+        "num": 5,
+        "denom": 8,
+        "strictly_below_2_3": true,
+        "critical_depth_d_star": 3
+      },
+      {
+        "eps": "21/32",
+        "num": 21,
+        "denom": 32,
+        "strictly_below_2_3": true,
+        "critical_depth_d_star": 4
+      },
+      {
+        "eps": "2/3",
+        "num": 2,
+        "denom": 3,
+        "strictly_below_2_3": false,
+        "critical_depth_d_star": null
+      },
+      {
+        "eps": "3/4",
+        "num": 3,
+        "denom": 4,
+        "strictly_below_2_3": false,
+        "critical_depth_d_star": null
+      }
+    ],
+    "oesterheld_dichotomy_witnesses": {
+      "toC_vs_delayDefect_outcomes": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "axelrod_eps_half_db_num": 6,
+      "axelrod_eps_half_db_denom": 2,
+      "axelrod_eps_half_mix50_num": 25,
+      "axelrod_eps_half_mix50_denom": 8
+    },
+    "proof_carrying_witnesses": {
+      "coop_proofs": [
+        {
+          "case": "FairBot12_proves_FairBot12",
+          "found": true,
+          "verified": true,
+          "size": 8,
+          "bound": 12,
+          "sexpr": "(lobMutual (cProve (dRet C)) (cProve (dRet C)))"
+        },
+        {
+          "case": "PrudentBot14_10_proves_FairBot12_coop",
+          "found": true,
+          "verified": true,
+          "size": 9,
+          "bound": 14,
+          "sexpr": "(lobMutual (cProve (dRet C)) (cPrudent (refutePA1 (dRet D) (dRet D)) (dRet C)))"
+        },
+        {
+          "case": "ParamLob2_1_proves_Pad5_ParamLob2_1",
+          "found": true,
+          "verified": true,
+          "size": 13,
+          "bound": 13,
+          "sexpr": "(lobMutual (cNoop (cNoop (cNoop (cNoop (cNoop (cProveParam (dRet C))))))) (cProveParam (dRet C)))"
+        },
+        {
+          "case": "FairBot12_proves_EpsGFB_1_2_f4",
+          "found": true,
+          "verified": true,
+          "size": 9,
+          "bound": 12,
+          "sexpr": "(lobSim (sCoin (dRet C) (sSim (dRet C))) (cProve (dRet C)))"
+        }
+      ],
+      "def_proofs": [
+        {
+          "case": "PrudentBot14_10_proves_FairBot12_def_vs_DB",
+          "found": true,
+          "verified": true,
+          "size": 4,
+          "bound": 10,
+          "sexpr": "(refutePA1 (dRet D) (dRet D))"
+        }
+      ],
+      "forged_defectbot_rejected": true,
+      "forged_gasbomb_rejected": true
+    }
+  },
+  "invariants": {
+    "all_matrix_and_boundary_invariants_passed": true
+  },
+  "cegis_dual_solver_smt": {
+    "queries": [
+      {
+        "query": "01_exploit_fairbot12",
+        "smt2_file": "smt/01_exploit_fairbot12.smt2",
+        "defender": "FairBot_12",
+        "mode": "exploit",
+        "z3_verdict": "unsat",
+        "cvc5_verdict": "unsat",
+        "dual_solver_agree": true
+      },
+      {
+        "query": "02_exploit_param_lob",
+        "smt2_file": "smt/02_exploit_param_lob.smt2",
+        "defender": "ParamLob_2_1",
+        "mode": "exploit",
+        "z3_verdict": "unsat",
+        "cvc5_verdict": "unsat",
+        "dual_solver_agree": true
+      },
+      {
+        "query": "03_exploit_prudentbot",
+        "smt2_file": "smt/03_exploit_prudentbot.smt2",
+        "defender": "PrudentBot_14_10",
+        "mode": "exploit",
+        "z3_verdict": "unsat",
+        "cvc5_verdict": "unsat",
+        "dual_solver_agree": true
+      },
+      {
+        "query": "04_synth_exploit_justbot",
+        "smt2_file": "smt/04_synth_exploit_justbot.smt2",
+        "defender": "JustBot_FB10",
+        "mode": "exploit",
+        "z3_verdict": "sat",
+        "cvc5_verdict": "sat",
+        "dual_solver_agree": true,
+        "z3_witness_sexpr": "(ifProveAndDef 18 4 (eqProg (ifProveTarget 10 (ifProve 10 (ret C) (ret D)) (ret C) (ret D)) (ret D) (ret C)) (ifProveAndDef 19 3 (ret C) (ret D)))",
+        "cvc5_witness_sexpr": "(ifProveAndDef 10 4 (eqProg (ifProve 10 (ret C) (ret D)) (ret C) (ret D)) (ifSim 1 (ret C) (ret C) (ret D)))",
+        "z3_lean_exec": {
+          "lean_eval_A_vs_Q": "C",
+          "lean_eval_Q_vs_A": "D",
+          "confirmed_runtime_exploit": true
+        },
+        "cvc5_lean_exec": {
+          "lean_eval_A_vs_Q": "C",
+          "lean_eval_Q_vs_A": "D",
+          "confirmed_runtime_exploit": true
+        }
+      },
+      {
+        "query": "05_synth_exploit_naive_sim",
+        "smt2_file": "smt/05_synth_exploit_naive_sim.smt2",
+        "defender": "Burn3_FB12_NaiveNoGas",
+        "mode": "exploit",
+        "z3_verdict": "sat",
+        "cvc5_verdict": "sat",
+        "dual_solver_agree": true,
+        "z3_witness_sexpr": "(burn 0 (ifSim 0 (ret C) (ret C) (ret D)))",
+        "cvc5_witness_sexpr": "(burn 7 (ifSim 3 (ret C) (ret C) (ret D)))",
+        "z3_lean_exec": {
+          "naive_certifies_Q": true,
+          "sound_certifies_Q": false,
+          "lean_eval_Q_vs_A": "D",
+          "confirmed_runtime_exploit": true
+        },
+        "cvc5_lean_exec": {
+          "naive_certifies_Q": true,
+          "sound_certifies_Q": false,
+          "lean_eval_Q_vs_A": "D",
+          "confirmed_runtime_exploit": true
+        }
+      },
+      {
+        "query": "06_exploit_sound_burn3_fairbot",
+        "smt2_file": "smt/06_exploit_sound_burn3_fairbot.smt2",
+        "defender": "Burn3_FB12_Sound",
+        "mode": "exploit",
+        "z3_verdict": "unsat",
+        "cvc5_verdict": "unsat",
+        "dual_solver_agree": true
+      },
+      {
+        "query": "07_synth_deadlock_fairbot10_vs_param_lob",
+        "smt2_file": "smt/07_synth_deadlock_fairbot10_vs_param_lob.smt2",
+        "defender": "FairBot_10",
+        "mode": "deadlock_vs_param",
+        "z3_verdict": "sat",
+        "cvc5_verdict": "sat",
+        "dual_solver_agree": true,
+        "z3_witness_sexpr": "(burn 0 (ifProveParam 10 1 (burn 8 (burn 5 (burn 1 (ret C)))) (ret D)))",
+        "cvc5_witness_sexpr": "(burn 2 (seqNoop 0 (burn 1 (seqNoop 0 (ifProveParam 0 2 (ret C) (ret D))))))",
+        "z3_lean_exec": {
+          "lean_FB10_vs_Q": [
+            "D",
+            "D"
+          ],
+          "lean_ParamLob_vs_Q": [
+            "C",
+            "C"
+          ],
+          "confirmed_deadlock_separation": true
+        },
+        "cvc5_lean_exec": {
+          "lean_FB10_vs_Q": [
+            "D",
+            "D"
+          ],
+          "lean_ParamLob_vs_Q": [
+            "C",
+            "C"
+          ],
+          "confirmed_deadlock_separation": true
+        }
+      }
+    ],
+    "encoder_faithfulness_audit": {
+      "checked": 40,
+      "mismatches": 0
+    },
+    "all_dual_solver_agree": true,
+    "n_unsat_certificates": 4,
+    "n_sat_runtime_confirmed_witnesses": 3
+  },
+  "differential_fuzzing": {
+    "n_cases": 1200,
+    "total_ast_nodes": 20375,
+    "mismatches": 0,
+    "sample_mismatches": [],
+    "runtime_soundness_violations": 0,
+    "constructor_coverage": {
+      "Ret": 11684,
+      "EqSelf": 609,
+      "EqProg": 733,
+      "SeqNoop": 736,
+      "Burn": 628,
+      "IfSim": 509,
+      "IfCoin": 735,
+      "IfProve": 1803,
+      "IfProveParam": 1109,
+      "IfProveAndDef": 1114,
+      "IfProveTarget": 715
+    }
+  },
+  "paper_parity": {
+    "cited_theorems_verified": 42,
+    "proof_witnesses_matched": 5,
+    "citations_verified": true,
+    "paper_parity_passed": true
+  }
+}

@@ -1,0 +1,23 @@
+# Local Python environment & caches
+.venv/
+.hypothesis/
+**/__pycache__/
+*.py[cod]
+
+# Lean 4 / Lake build outputs
+lean/.lake/
+
+# Third-party primary arXiv sources (cited by arXiv/DOI; not redistributed)
+refs/
+
+# Generated release archives & LaTeX intermediates
+dist/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.xdv
+paper/*.fls
+paper/*.fdb_latexmk
+
+# OS metadata
+.DS_Store

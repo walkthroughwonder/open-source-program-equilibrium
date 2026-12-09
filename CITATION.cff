@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization, SMT-LIB 2.6 benchmarks, or paper, please cite it as below."
+title: "Kernel-Verified Proof-Carrying Open-Source Program Equilibrium Under Finite Compute and Proof Bounds"
+type: software
+version: "1.0.0"
+date-released: "2026-12-09"
+license: MIT
+repository-code: "https://github.com/walkthroughwonder/open-source-program-equilibrium"
+authors:
+  - family-names: "Rosero"
+    given-names: "Edwin"
+    email: "edwinrosero@gmail.com"
+keywords:
+  - open-source game theory
+  - program equilibrium
+  - Lean 4
+  - provability logic
+  - Gödel-Löb logic
+  - proof-carrying code
+  - CEGIS
+  - SMT-LIB
+  - formal verification
+abstract: >-
+  A kernel-verified, zero-oracle formalization of bounded open-source program equilibrium
+  in Lean 4.36.0 (60 machine-checked theorems, 0 sorry, 0 custom axioms), featuring
+  arbitrary GL Kripke frames, a proof-carrying 11-constructor gas-bounded Core IR with
+  independent verification kernel, a Finite-Depth Timeout-Fallback Impossibility Dichotomy,
+  general-d DefectBot-resistance and exact eta(d, epsilon)-Nash equilibrium bounds,
+  dual-solver (Z3 + cvc5) SMT-LIB 2.6 CEGIS synthesis, and deterministic Hypothesis
+  differential fuzzing.
