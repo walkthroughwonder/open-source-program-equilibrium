@@ -1136,9 +1136,14 @@ def run_z3_cli(smt_path: Path) -> Tuple[str, Dict[str, int]]:
 
 
 def run_cvc5_file(smt_path: Path) -> Tuple[str, Dict[str, int]]:
-    solver = cvc5.Solver()
+    if hasattr(cvc5, "TermManager"):
+        tm = cvc5.TermManager()
+        solver = cvc5.Solver(tm)
+        sm = SymbolManager(tm)
+    else:
+        solver = cvc5.Solver()
+        sm = SymbolManager(solver)
     solver.setOption("produce-models", "true")
-    sm = SymbolManager(solver)
     parser = InputParser(solver, sm)
     parser.setFileInput(cvc5.InputLanguage.SMT_LIB_2_6, str(smt_path))
     verdict = "unknown"
