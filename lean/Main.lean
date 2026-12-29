@@ -3,6 +3,7 @@ import OSPE
 open OSPE.GLModal
 open OSPE.CoreIR
 open OSPE.Oesterheld
+open OSPE.GasProbe
 
 /-! Simple deterministic S-expression parser for Core IR `Prog`, enabling
     differential fuzzing and direct Lean-kernel execution of Z3/cvc5 CEGIS witnesses. -/
@@ -253,8 +254,25 @@ def proofWitnessesJson : String :=
   let defEntry := defWitnessEntry "PrudentBot14_10_proves_FairBot12_def_vs_DB" 10 30 fb12 defectBot
   s!"\{\"coop_proofs\": [{joinComma coopEntries}], \"def_proofs\": [{defEntry}], \"forged_defectbot_rejected\": {if !forgedDB then "true" else "false"}, \"forged_gasbomb_rejected\": {if !forgedGB then "true" else "false"}}"
 
+def gasProbeSeparationJson : String :=
+  let egfb := epsilonGFB 5 3 12
+  let egfbToC := epsilonGFB_toC 5 3 12
+  let qProbe := universalGasProbeBot 9
+  let (ccE, cdE, dcE, ddE) := countOutcomes 12 egfb qProbe 3
+  let (ccToC, cdToC, dcToC, ddToC) := countOutcomes 12 egfbToC qProbe 3
+  let fbA := optActStr (eval 12 (fairBot 12) qProbe zeroTape)
+  let fbQ := optActStr (eval 12 qProbe (fairBot 12) zeroTape)
+  let plA := optActStr (eval 12 (paramLobBot 2 1) qProbe zeroTape)
+  let plQ := optActStr (eval 12 qProbe (paramLobBot 2 1) zeroTape)
+  let pbA := optActStr (eval 12 (prudentBot 14 10) qProbe zeroTape)
+  let pbQ := optActStr (eval 12 qProbe (prudentBot 14 10) zeroTape)
+  let n3Self := selfPayoffD 3 1 3 4 2
+  let n3DB := nPlayerDBPayoff 4 1 3 4 3
+  let n2DB := nPlayerDBPayoff 4 1 3 4 2
+  s!"\{\"G\": 12, \"subFuel\": 12, \"eff\": 9, \"egfb_5_8_vs_gasProbe_outcomes\": [{ccE}, {cdE}, {dcE}, {ddE}], \"egfb_toC_5_8_vs_gasProbe_outcomes\": [{ccToC}, {cdToC}, {dcToC}, {ddToC}], \"fairbot12_vs_gasProbe\": [\"{fbA}\", \"{fbQ}\"], \"paramlob21_vs_gasProbe\": [\"{plA}\", \"{plQ}\"], \"prudentbot1410_vs_gasProbe\": [\"{pbA}\", \"{pbQ}\"], \"nplayer_eps_3_4_d2_self_num\": {n3Self}, \"nplayer_eps_3_4_n3_db_num\": {n3DB}, \"nplayer_eps_3_4_n2_db_num\": {n2DB}}"
+
 def summaryJson : String :=
-  s!"\{\"gl_standard_world\": {standardWorld}, \"gl_modal_matrix\": {glMatrixJson}, \"core_ir_matrix\": {coreMatrixJson}, \"phase_boundaries\": {critchSweepJson}, \"oesterheld_exact_enumeration\": {oesterheldSweepJson}, \"oesterheld_critical_depths\": {criticalDepthsJson}, \"oesterheld_dichotomy_witnesses\": {dichotomyWitnessesJson}, \"proof_carrying_witnesses\": {proofWitnessesJson}}"
+  s!"\{\"gl_standard_world\": {standardWorld}, \"gl_modal_matrix\": {glMatrixJson}, \"core_ir_matrix\": {coreMatrixJson}, \"phase_boundaries\": {critchSweepJson}, \"oesterheld_exact_enumeration\": {oesterheldSweepJson}, \"oesterheld_critical_depths\": {criticalDepthsJson}, \"oesterheld_dichotomy_witnesses\": {dichotomyWitnessesJson}, \"proof_carrying_witnesses\": {proofWitnessesJson}, \"gas_probe_and_nplayer_v11\": {gasProbeSeparationJson}}"
 
 def handleBatchLine (line : String) : String :=
   let parts := line.splitOn " | "

@@ -1112,6 +1112,130 @@ def build_exploit_smt(
     return b.render(get_model=emit_get_model), Q, tgt_pool
 
 
+def encode_eval_Q_gasprobe(
+    b: SMTBuilder,
+    node: SymASTNode,
+    rem: str,
+    e_tgt_id: int,
+    coin_ground: bool,
+    tag: str,
+) -> str:
+    """Exact QF_LIA encoding of `evalBody(G, Q, E, node, rem)` for deterministic
+    simulation/gas/control Core IR nodes against `E = epsilonGFB(num, bits, subFuel)`
+    where inner `ifSim` fuel `sf <= 3` (exact on all `0..3` without approximation)."""
+    has_gas = smt_le("1", rem)
+    r = b.bind_int(f"gp_r_{tag}_{node.nid}", smt_ite(has_gas, smt_sub(rem, "1"), "0"))
+
+    if len(node.children) >= 1:
+        c0 = encode_eval_Q_gasprobe(b, node.children[0], r, e_tgt_id, coin_ground, tag)
+        has_burn = smt_le(node.p1, r)
+        rem_b = b.bind_int(f"gp_rb_{tag}_{node.nid}", smt_ite(has_burn, smt_sub(r, node.p1), "0"))
+        cb = encode_eval_Q_gasprobe(b, node.children[0], rem_b, e_tgt_id, coin_ground, tag)
+    else:
+        c0 = "0"
+        cb = "0"
+
+    if len(node.children) >= 2:
+        c1 = encode_eval_Q_gasprobe(b, node.children[1], r, e_tgt_id, coin_ground, tag)
+    else:
+        c1 = "0"
+
+    if len(node.children) >= 3:
+        has_sim_r = smt_le("1", r)
+        r_minus1 = smt_sub(r, "1")
+        sf_eff = b.bind_int(
+            f"gp_sf_{tag}_{node.nid}",
+            smt_ite(smt_le(node.p1, r_minus1), node.p1, r_minus1),
+        )
+        rem_sim = b.bind_int(
+            f"gp_rs_{tag}_{node.nid}",
+            smt_ite(has_sim_r, smt_sub(r, sf_eff), "0"),
+        )
+        cs_c = encode_eval_Q_gasprobe(b, node.children[0], rem_sim, e_tgt_id, coin_ground, tag)
+        cs_d = encode_eval_Q_gasprobe(b, node.children[1], rem_sim, e_tgt_id, coin_ground, tag)
+        cs_to = encode_eval_Q_gasprobe(b, node.children[2], rem_sim, e_tgt_id, coin_ground, tag)
+        # Exact `evalBody G E Q E sf_eff tape` for 0 <= sf_eff <= 3:
+        #   coin_ground=True:  sf<=1 -> 0 (TIMEOUT), sf>=2 -> 1 (C)
+        #   coin_ground=False: sf<=2 -> 0 (TIMEOUT), sf==3 -> 2 (D)
+        if coin_ground:
+            sim_e_res = smt_ite(smt_le("2", sf_eff), "1", "0")
+        else:
+            sim_e_res = smt_ite(smt_le("3", sf_eff), "2", "0")
+        sim_res = smt_ite(
+            has_sim_r,
+            smt_ite(smt_eq(sim_e_res, "1"), cs_c, smt_ite(smt_eq(sim_e_res, "2"), cs_d, cs_to)),
+            "0",
+        )
+    else:
+        sim_res = "0"
+
+    eq_prog_match = smt_eq(node.tgt, str(e_tgt_id)) if e_tgt_id >= 0 else "false"
+    e = "0"
+    e = smt_ite(smt_eq(node.op, str(OP_IF_SIM)), sim_res, e)
+    e = smt_ite(smt_eq(node.op, str(OP_BURN)), smt_ite(smt_le(node.p1, r), cb, "0"), e)
+    e = smt_ite(smt_eq(node.op, str(OP_SEQ_NOOP)), c0, e)
+    e = smt_ite(smt_eq(node.op, str(OP_EQ_PROG)), smt_ite(eq_prog_match, c0, c1), e)
+    # Deterministic attacker without ifCoin is never syntactically equal to epsilonGFB
+    e = smt_ite(smt_eq(node.op, str(OP_EQ_SELF)), c1, e)
+    e = smt_ite(smt_eq(node.op, str(OP_RET_D)), "2", e)
+    e = smt_ite(smt_eq(node.op, str(OP_RET_C)), "1", e)
+    return b.bind_int(f"gp_ea_{tag}_{node.nid}", smt_ite(has_gas, e, "0"))
+
+
+def build_gasprobe_egfb_smt(
+    G: int = 12,
+    num: int = 5,
+    bits: int = 3,
+    sub_fuel: int = 12,
+    emit_get_model: bool = True,
+) -> Tuple[str, SymASTNode, List[Prog]]:
+    """Synthesize a deterministic Core IR attacker Q exploiting `epsilonGFB(num, bits, sub_fuel)`
+    across 100% of random tapes (both grounding and non-grounding) at match gas G."""
+    b = SMTBuilder()
+    egfb_prog = IfCoin(num, bits, Ret("C"), IfSim(sub_fuel, Ret("C"), Ret("D"), Ret("D")))
+    tgt_pool: List[Prog] = [COOP_BOT, DEFECT_BOT, fair_bot(10), egfb_prog]
+    e_tgt_id = tgt_pool.index(egfb_prog)
+    max_tgt = len(tgt_pool) - 1
+
+    det_ops = [OP_RET_C, OP_RET_D, OP_EQ_SELF, OP_EQ_PROG, OP_SEQ_NOOP, OP_BURN, OP_IF_SIM]
+    leaf_ops = [OP_RET_C, OP_RET_D]
+    c_nodes = []
+    for i in range(3):
+        grand = [SymASTNode(b, f"l{i}_{j}", 2, leaf_ops, max_tgt, []) for j in range(3)]
+        c_nodes.append(SymASTNode(b, f"c{i}", 1, det_ops, max_tgt, grand))
+    Q = SymASTNode(b, "r0", 0, det_ops, max_tgt, c_nodes)
+
+    # Bound ifSim subFuel to [0..3] where inner epsilonGFB halting table is 100% exact
+    for nd in [Q] + Q.children:
+        b.assert_cond(f"(=> (= {nd.op} {OP_IF_SIM}) (<= {nd.p1} 3))")
+
+    eff = min(sub_fuel, G - 3)
+    in_g = encode_eval_Q_gasprobe(b, Q, str(eff), e_tgt_id, True, "inG")
+    in_ng = encode_eval_Q_gasprobe(b, Q, str(eff), e_tgt_id, False, "inNG")
+    top_g = encode_eval_Q_gasprobe(b, Q, str(G), e_tgt_id, True, "topG")
+    top_ng = encode_eval_Q_gasprobe(b, Q, str(G), e_tgt_id, False, "topNG")
+
+    for name, expr in [
+        ("out_q_inner_g", in_g),
+        ("out_q_inner_ng", in_ng),
+        ("out_q_top_g", top_g),
+        ("out_q_top_ng", top_ng),
+    ]:
+        b.decls.append(f"(declare-const {name} Int)")
+        b.asserts.append(f"(assert (= {name} {expr}))")
+
+    # Universal 100%-tape exploit: cooperate inside E's simulation (fuel=eff), defect at top-level (fuel=G)
+    b.assert_cond(
+        smt_and(
+            smt_eq("out_q_inner_g", "1"),
+            smt_eq("out_q_inner_ng", "1"),
+            smt_eq("out_q_top_g", "2"),
+            smt_eq("out_q_top_ng", "2"),
+        )
+    )
+    return b.render(get_model=emit_get_model), Q, tgt_pool
+
+
 def parse_smt_model(text: str) -> Dict[str, int]:
     model: Dict[str, int] = {}
     for m in re.finditer(r"\(define-fun\s+([A-Za-z0-9_]+)\s+\(\)\s+Int\s+(-?\d+)\)", text):
@@ -1321,6 +1445,63 @@ def run_all_cegis() -> dict:
                         "confirmed_deadlock_separation": True,
                     }
         results.append(entry)
+
+    # Query 08 (v1.1): Autonomous dual-solver synthesis of a 100%-tape gas-probing attacker
+    # against epsilonGFB(5, 3, 12) at G=12, confirming 8/8 (C, D) against both epsilonGFB
+    # variants and 0/3 exploitations against proof-carrying agents in the compiled Lean 4 binary!
+    q8_name = "08_synth_gasprobe_egfb"
+    q8_smt, q8_sym, q8_tgt = build_gasprobe_egfb_smt(G=12, num=5, bits=3, sub_fuel=12, emit_get_model=True)
+    q8_path = SMT_DIR / f"{q8_name}.smt2"
+    q8_path.write_text(q8_smt)
+    q8_z3_v, q8_z3_m = run_z3_cli(q8_path)
+    q8_cvc5_v, q8_cvc5_m = run_cvc5_file(q8_path)
+    assert q8_z3_v == q8_cvc5_v == "sat", f"Solver mismatch on {q8_name}: z3={q8_z3_v}, cvc5={q8_cvc5_v}"
+    q8_z3 = decode_model_to_prog(q8_z3_m, q8_sym, q8_tgt)
+    q8_cvc5 = decode_model_to_prog(q8_cvc5_m, q8_sym, q8_tgt)
+    egfb_5_8 = IfCoin(5, 3, Ret("C"), IfSim(12, Ret("C"), Ret("D"), Ret("D")))
+    egfb_toC_5_8 = IfCoin(5, 3, Ret("C"), IfSim(12, Ret("C"), Ret("D"), Ret("C")))
+    q8_entry: Dict[str, Any] = {
+        "query": q8_name,
+        "smt2_file": f"smt/{q8_name}.smt2",
+        "defender": "EpsGFB_5_8_f12",
+        "mode": "gas_probe_all_tapes",
+        "z3_verdict": q8_z3_v,
+        "cvc5_verdict": q8_cvc5_v,
+        "dual_solver_agree": True,
+        "z3_witness_sexpr": to_sexpr(q8_z3),
+        "cvc5_witness_sexpr": to_sexpr(q8_cvc5),
+    }
+    for tag, wprog in [("z3_lean_exec", q8_z3), ("cvc5_lean_exec", q8_cvc5)]:
+        batch_lines = []
+        for seed in range(8):
+            batch_lines.append(f"12 {seed} 12 | {to_sexpr(egfb_5_8)} | {to_sexpr(wprog)}")
+        for seed in range(8):
+            batch_lines.append(f"12 {seed} 12 | {to_sexpr(egfb_toC_5_8)} | {to_sexpr(wprog)}")
+        for pc in [fair_bot(12), param_lob_bot(2, 1), prudent_bot(14, 10)]:
+            batch_lines.append(f"12 0 12 | {to_sexpr(pc)} | {to_sexpr(wprog)}")
+        bproc = subprocess.run(
+            [str(LEAN_BIN), "eval-batch"],
+            input="\n".join(batch_lines) + "\n",
+            text=True,
+            capture_output=True,
+            check=True,
+        )
+        blines = [ln.strip().split() for ln in bproc.stdout.strip().splitlines() if ln.strip()]
+        assert len(blines) == 19
+        egfb_cd = sum(1 for ln in blines[:8] if ln[1] == "C" and ln[2] == "D")
+        egfb_toC_cd = sum(1 for ln in blines[8:16] if ln[1] == "C" and ln[2] == "D")
+        pc_exploits = sum(1 for ln in blines[16:19] if ln[1] == "C" and ln[2] == "D")
+        assert egfb_cd == 8 and egfb_toC_cd == 8 and pc_exploits == 0, (
+            f"Lean failed to confirm gas-probe separation on {tag} {to_sexpr(wprog)}: "
+            f"egfb_cd={egfb_cd}/8, toC_cd={egfb_toC_cd}/8, pc_exploits={pc_exploits}/3"
+        )
+        q8_entry[tag] = {
+            "egfb_5_8_cd_tapes": f"{egfb_cd}/8",
+            "egfb_toC_5_8_cd_tapes": f"{egfb_toC_cd}/8",
+            "proof_carrying_exploits": f"{pc_exploits}/3",
+            "confirmed_runtime_separation": True,
+        }
+    results.append(q8_entry)
 
     faith = run_encoder_faithfulness_audit(40)
     assert faith["mismatches"] == 0, f"SMT encoder faithfulness mismatches: {faith}"

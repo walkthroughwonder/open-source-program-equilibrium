@@ -23,13 +23,14 @@ No external `peer_cert` trust flag and no Python AST scraping are used anywhere.
 
 ---
 
-## 2. Lean 4.36.0 Kernel Axiom Audit (60/60 Theorems, `0 sorryAx`, `0` Custom Axioms)
+## 2. Lean 4.36.0 Kernel Axiom Audit (72/72 Theorems, `0 sorryAx`, `0` Custom Axioms)
 
-Audited via `lake env lean lean/OSPE/AxiomAudit.lean`: every theorem reduces strictly to `{propext, Quot.sound}` or `{propext, Classical.choice, Quot.sound}` (with 4 theorems depending on **zero axioms**):
+Audited via `lake env lean lean/OSPE/AxiomAudit.lean`: every theorem reduces strictly to `{propext, Quot.sound}` or `{propext, Classical.choice, Quot.sound}` (with 5 theorems depending on **zero axioms**, and all 33 theorems in `OSPE/Soundness.lean` + `OSPE/GasProbe.lean` strictly constructive):
 
 - **`OSPE/GLModal.lean` (16 theorems):** General `GLFrame W` Kripke semantics (arbitrary transitive, conversely well-founded frames via `WellFounded.induction`): `GLFrame.irrefl` (0 axioms), `gl_lob_theorem` (0 axioms), `gl_modal_fixed_point_unique`, `barasz_thm47_rank0_impossibility` (rank-0 = no third-party bot references: cooperating with `FairBot` implies cooperating with `CoopBot`), `evalGL_iff_satGL_natChain` (bridge to `(Nat, <)` justified by letterless rank invariance), plus all 11 canonical Barasz matrix/equivalence theorems.
 - **`OSPE/Soundness.lean` (21 theorems — ALL strictly constructive `[propext, Quot.sound]`):** `checkDirect_sound`, `findDirect_complete`, `searchDef_complete`, `searchCoop_emits_verified`, `searchCoop_complete`, `verifyProof_sound`, `searchCoop_sound`, `verifyDef_sound`, `searchDef_sound`, `verifyProof_rejects_forged_defectbot`, `verifyProof_rejects_forged_gasbomb` (generalized to all `b`, `sf < 6`, `G ≥ sf + 2`), `fairbot_unexploitable`, `param_lob_unexploitable`, `prudentbot_unexploitable`, `prudentbot_defects_against_coopbot`, `fairbot_exact_threshold` (`G ≥ 2`), `fixed_fairbot_impossibility`, `param_lob_universal_padding` (`G ≥ max(L₁, L₂) + 2`), `fairbot_egfb_gas_cliff`, `justbot_exploited_witness`, `naive_sim_exploited_by_gasbomb`.
 - **`OSPE/Oesterheld.lean` (23 theorems):** `egfb_vs_defectbot_exact_count`, `egfb_symmetric_self_exact_depth`, `egfb_vs_coopbot_always_coop`, `egfb_toC_exploited_by_delayDefect`, `oesterheld_indep_vs_additive_gap`, `oesterheld_indep_eq_corr_of_additive`, `oesterheld_finite_depth_impossibility_dichotomy`, `oesterheld_nash_exact_boundary`, `oesterheld_threshold_gap_identity`, `oesterheld_randomized_deviation_iff`, `oesterheld_axelrod_counterexample` (0 axioms), `oesterheld_general_d_db_resist_iff`, `oesterheld_general_d_db_resist_monotone`, `oesterheld_general_d_db_resist_strict_ceiling`, `oesterheld_two_thirds_impossible_finite_d`, `oesterheld_small_d_zero_plateau`, `nat_bernoulli_ratio`, `oesterheld_critical_depth_exists`, `oesterheld_eta_nash_bound`, `oesterheld_finite_depth_impossibility_d1`, `oesterheld_finite_depth_boundary_d2`, `oesterheld_concrete_critical_depths` (0 axioms), `oesterheld_prudentbot_compat_boundary`.
+- **`OSPE/GasProbe.lean` (12 theorems — ALL strictly constructive `[propext, Quot.sound]`):** `gasProbe_inner_always_cooperates`, `egfb_halts_at_fuel_3`, `egfb_toC_halts_at_fuel_3`, `egfb_cooperates_against_gasProbe`, `gasProbe_defects_against_egfb`, `egfb_universally_exploited_by_gasProbe`, `egfb_toC_universally_exploited_by_gasProbe`, `proof_carrying_immune_to_gasProbe`, `nplayer_general_d_db_resist_iff`, `nplayer_ceiling_fails_finite_d`, `nplayer_db_payoff_strictly_decreases`, `nplayer_concrete_n3_witness` (0 axioms).
 
 ---
 
@@ -64,9 +65,9 @@ Evaluated on `natChainFrame = (Nat, <)` (`OSPE/GLModal.lean`, exact across all f
 
 ## 5. Automated Dual-Solver CEGIS Synthesis (`Z3` + `cvc5`) & Fuzzing
 
-Seven standalone `QF_LIA` SMT-LIB 2.6 files (`smt/01_*.smt2`–`smt/07_*.smt2`) encode the full 11-constructor Core IR grammar up to depth 2 (13 AST nodes) for exploit synthesis and depth-5 wrapper chains for deadlock synthesis:
+Eight standalone `QF_LIA` SMT-LIB 2.6 files (`smt/01_*.smt2`–`smt/08_*.smt2`) encode the full 11-constructor Core IR grammar up to depth 2 (13 AST nodes) for exploit synthesis, depth-5 wrapper chains for deadlock synthesis, and exact gas-probing synthesis against `ε-GFB`:
 
-| Query (`.smt2`) | Defender | Z3 CLI | cvc5 1.4.2 | Lean 4 Binary Execution of Synthesized Witness |
+| Query (`.smt2`) | Defender | Z3 CLI | cvc5 | Lean 4 Binary Execution of Synthesized Witness |
 | :--- | :--- | :---: | :---: | :--- |
 | `01_exploit_fairbot12` | `FairBot_12` | `unsat` | `unsat` | Bounded-completeness non-exploitability confirmed |
 | `02_exploit_param_lob` | `ParamLob_2_1` | `unsat` | `unsat` | Bounded-completeness non-exploitability confirmed |
@@ -75,6 +76,7 @@ Seven standalone `QF_LIA` SMT-LIB 2.6 files (`smt/01_*.smt2`–`smt/07_*.smt2`) 
 | `05_synth_exploit_naive_sim` | `Burn3_FB12_NaiveNoGas` | `sat` | `sat` | **Z3:** `(burn 0 (ifSim 0 (ret C) (ret C) (ret D)))`; **cvc5:** `(burn 7 (ifSim 3 (ret C) (ret C) (ret D)))` → `naive=1`, `sound=0`, `eval(Q,A)=D` |
 | `06_exploit_sound_burn3_fairbot` | `Burn3_FB12_Sound` | `unsat` | `unsat` | Adding `stQ ≤ subFuel` closes the entire grammar against gas-cliff exploits |
 | `07_synth_deadlock_fairbot10_vs_param_lob` | `FairBot_10` vs `ParamLob_2_1` | `sat` | `sat` | Both synthesized padded fair `Q*` forcing `FairBot_10 → (D, D)` while `ParamLob_2_1 → (C, C)` |
+| `08_synth_gasprobe_egfb` | `EpsGFB_5_8_f12` | `sat` | `sat` | **Z3:** `(burn 5 (ifSim 3 (ret D) (ret D) (ret C)))`; **cvc5:** `(burn 6 (ifSim 3 (ret D) (ret D) (ret C)))` → `8/8` `(C, D)` on both `ε-GFB` variants, `0/3` on proof-carrying agents |
 
 - **SMT Encoder Faithfulness Audit:** `40/40` random concrete AST instantiations matched the compiled Lean 4 binary (`0` mismatches).
 - **Deterministic Hypothesis Differential Fuzzing (`scripts/diff_fuzz.py`, `@seed(20260401), database=None`):** `1,200` randomized Core IR pairs (`20,375` AST nodes covering all 11 constructors), `0` mismatches between `.lake/build/bin/ospe eval-batch` and `scripts/core_ir_ref.py`, `0` runtime soundness violations.

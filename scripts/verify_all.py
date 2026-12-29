@@ -1,10 +1,11 @@
 """Zero-trust master verifier for OSPE (Kernel-Verified Mutual Open-Source Program Equilibrium).
 
 Verifies:
-  (a) Lean 4 axiom audit (all 60 theorems strictly depend only on {propext, Quot.sound, Classical.choice}; 0 sorryAx).
+  (a) Lean 4 axiom audit (all 72 theorems strictly depend only on {propext, Quot.sound, Classical.choice}; 0 sorryAx;
+      all 21 Soundness + all 12 GasProbe theorems are strictly constructive [propext, Quot.sound]).
   (b) Proof-carrying agent witnesses (explicit ProofTerm/DefProof S-expressions, independent verifyProof/verifyDef
       acceptance, and forged-proof rejection on DefectBot & GasBomb).
-  (c) Dual-solver SMT-LIB 2.6 CEGIS synthesis (7 standalone .smt2 queries checked by BOTH Z3 CLI and cvc5 1.4.2,
+  (c) Dual-solver SMT-LIB 2.6 CEGIS synthesis (8 standalone .smt2 queries checked by BOTH Z3 CLI and cvc5,
       every SAT witness executed in the compiled Lean 4 binary, plus 40-AST encoder faithfulness audit).
   (d) Hypothesis differential fuzzing (1,200 randomized Core IR pairs across all 11 constructors: Lean binary vs Python, 0 diffs).
   (e) Exact literature 6x6 GL matrix (Barasz 2014), Core IR matrix, Critch (2019) proof-length & padding phase boundaries,
@@ -56,11 +57,13 @@ def audit_lean_axioms() -> dict:
             bad = [a for a in axs if a not in ALLOWED_AXIOMS]
             assert not bad, f"Non-standard axiom(s) {bad} in {thm}"
             theorems[thm] = axs
-    assert len(theorems) == 60, f"Expected 60 audited theorems, found {len(theorems)}"
-    # Verify all 21 OSPE.Soundness theorems are strictly constructive (no Classical.choice)
+    assert len(theorems) == 72, f"Expected 72 audited theorems, found {len(theorems)}"
+    # Verify all 21 OSPE.Soundness + all 12 OSPE.GasProbe theorems are strictly constructive (no Classical.choice)
     soundness_thms = {k: v for k, v in theorems.items() if k.startswith("OSPE.Soundness.")}
+    gasprobe_thms = {k: v for k, v in theorems.items() if k.startswith("OSPE.GasProbe.")}
     assert len(soundness_thms) == 21
-    for k, axs in soundness_thms.items():
+    assert len(gasprobe_thms) == 12
+    for k, axs in {**soundness_thms, **gasprobe_thms}.items():
         assert "Classical.choice" not in axs, f"Non-constructive axiom in {k}: {axs}"
     return {
         "n_theorems_audited": len(theorems),
@@ -163,6 +166,17 @@ def check_lean_summary_invariants(summary: dict) -> dict:
     assert pw["forged_defectbot_rejected"] is True
     assert pw["forged_gasbomb_rejected"] is True
 
+    # v1.1 Universal Gas-Probing Separation & N-Player Scaling runtime witnesses
+    gp = summary["gas_probe_and_nplayer_v11"]
+    assert gp["egfb_5_8_vs_gasProbe_outcomes"] == [0, 8, 0, 0], f"Bad gasProbe vs egfb: {gp}"
+    assert gp["egfb_toC_5_8_vs_gasProbe_outcomes"] == [0, 8, 0, 0], f"Bad gasProbe vs egfb_toC: {gp}"
+    assert gp["fairbot12_vs_gasProbe"] == ["D", "D"]
+    assert gp["paramlob21_vs_gasProbe"] == ["D", "D"]
+    assert gp["prudentbot1410_vs_gasProbe"] == ["D", "D"]
+    assert gp["nplayer_eps_3_4_d2_self_num"] == 46
+    assert gp["nplayer_eps_3_4_n3_db_num"] == 43
+    assert gp["nplayer_eps_3_4_n2_db_num"] == 13
+
     return {"all_matrix_and_boundary_invariants_passed": True}
 
 
@@ -190,6 +204,10 @@ def check_paper_parity(axiom_audit: dict, lean_summary: dict, cegis_res: dict, f
         "oesterheld_two_thirds_impossible_finite_d", "oesterheld_small_d_zero_plateau", "nat_bernoulli_ratio",
         "oesterheld_critical_depth_exists", "oesterheld_eta_nash_bound",
         "oesterheld_concrete_critical_depths", "oesterheld_prudentbot_compat_boundary",
+        "gasProbe_inner_always_cooperates", "egfb_universally_exploited_by_gasProbe",
+        "egfb_toC_universally_exploited_by_gasProbe", "proof_carrying_immune_to_gasProbe",
+        "nplayer_general_d_db_resist_iff", "nplayer_ceiling_fails_finite_d",
+        "nplayer_db_payoff_strictly_decreases", "nplayer_concrete_n3_witness",
     ]
     for name in cited_theorems:
         assert name in audited_short, f"Paper cites theorem not in AxiomAudit: {name}"
@@ -211,29 +229,42 @@ def check_paper_parity(axiom_audit: dict, lean_summary: dict, cegis_res: dict, f
     paper_q4_cvc5 = "(ifProveAndDef 10 4 (eqProg (ifProve 10 (ret C) (ret D)) (ret C) (ret D)) (ifSim 1 (ret C) (ret C) (ret D)))"
     paper_q5_z3 = "(burn 0 (ifSim 0 (ret C) (ret C) (ret D)))"
     paper_q5_cvc5 = "(burn 7 (ifSim 3 (ret C) (ret C) (ret D)))"
-    for w_sexpr in [paper_q4_z3, paper_q4_cvc5, paper_q5_z3, paper_q5_cvc5]:
+    paper_q8_z3 = "(burn 5 (ifSim 3 (ret D) (ret D) (ret C)))"
+    paper_q8_cvc5 = "(burn 6 (ifSim 3 (ret D) (ret D) (ret C)))"
+    for w_sexpr in [paper_q4_z3, paper_q4_cvc5, paper_q5_z3, paper_q5_cvc5, paper_q8_z3, paper_q8_cvc5]:
         assert w_sexpr in tex, f"Documented CEGIS witness missing from paper: {w_sexpr}"
-    # Independently execute the paper's cited Q4/Q5 witnesses in the compiled Lean 4 binary
+    # Independently execute the paper's cited Q4/Q5/Q8 witnesses in the compiled Lean 4 binary
     jb_sexpr = "(ifProveTarget 10 (ifProve 10 (ret C) (ret D)) (ret C) (ret D))"
     b3_sexpr = "(burn 3 (ifProve 12 (ret C) (ret D)))"
-    batch_in = "\n".join([
+    egfb_sexpr = "(ifCoin 5 3 (ret C) (ifSim 12 (ret C) (ret D) (ret D)))"
+    fb12_sexpr = "(ifProve 12 (ret C) (ret D))"
+    batch_lines = [
         f"20 0 10 | {jb_sexpr} | {paper_q4_z3}",
         f"20 0 10 | {jb_sexpr} | {paper_q4_cvc5}",
         f"20 0 12 | {paper_q5_z3} | {b3_sexpr}",
         f"20 0 12 | {paper_q5_cvc5} | {b3_sexpr}",
-    ]) + "\n"
-    bproc = subprocess.run([str(LEAN_BIN), "eval-batch"], input=batch_in, text=True, capture_output=True, check=True)
+    ]
+    for wq8 in [paper_q8_z3, paper_q8_cvc5]:
+        for seed in range(8):
+            batch_lines.append(f"12 {seed} 12 | {egfb_sexpr} | {wq8}")
+        batch_lines.append(f"12 0 12 | {fb12_sexpr} | {wq8}")
+    bproc = subprocess.run([str(LEAN_BIN), "eval-batch"], input="\n".join(batch_lines) + "\n", text=True, capture_output=True, check=True)
     blines = [ln.strip().split() for ln in bproc.stdout.strip().splitlines() if ln.strip()]
-    assert len(blines) == 4
+    assert len(blines) == 22
     # Q4 witnesses must yield (C, D) against JustBot_FB10
     assert blines[0][0:3] == ["OK", "C", "D"], f"Paper Q4 Z3 witness failed in Lean 4: {blines[0]}"
     assert blines[1][0:3] == ["OK", "C", "D"], f"Paper Q4 cvc5 witness failed in Lean 4: {blines[1]}"
     # Q5 witnesses: eval(Q, A)=D, sound_cert=0, naive_cert=1
     assert blines[2][0] == "OK" and blines[2][1] == "D" and blines[2][3] == "0" and blines[2][6] == "1", blines[2]
     assert blines[3][0] == "OK" and blines[3][1] == "D" and blines[3][3] == "0" and blines[3][6] == "1", blines[3]
-    # Also verify current dual-solver run agreed on all 7 queries
-    assert cegis_res["all_dual_solver_agree"] and len(cegis_res["queries"]) == 7
-    assert cegis_res["n_unsat_certificates"] == 4 and cegis_res["n_sat_runtime_confirmed_witnesses"] == 3
+    # Q8 witnesses: 8/8 (C, D) against epsilonGFB(5/8, sf=12) and NOT (C, D) against FairBot_12
+    for offset in [4, 13]:
+        for s in range(8):
+            assert blines[offset + s][0:3] == ["OK", "C", "D"], f"Paper Q8 witness failed on tape {s}: {blines[offset + s]}"
+        assert blines[offset + 8][0] == "OK" and not (blines[offset + 8][1] == "C" and blines[offset + 8][2] == "D")
+    # Also verify current dual-solver run agreed on all 8 queries
+    assert cegis_res["all_dual_solver_agree"] and len(cegis_res["queries"]) == 8
+    assert cegis_res["n_unsat_certificates"] == 4 and cegis_res["n_sat_runtime_confirmed_witnesses"] == 4
 
     assert fuzz_res["total_ast_nodes"] >= 18000, f"Low fuzz AST node count: {fuzz_res['total_ast_nodes']}"
     for token in [
@@ -255,7 +286,7 @@ def check_paper_parity(axiom_audit: dict, lean_summary: dict, cegis_res: dict, f
 def main() -> None:
     print("=== [1/5] Auditing Lean 4 kernel axioms (#print axioms, 0 sorry) ===")
     axiom_audit = audit_lean_axioms()
-    print(f"  PASS: {axiom_audit['n_theorems_audited']}/60 Lean 4 theorems verified; 0 sorryAx; 0 custom axioms.")
+    print(f"  PASS: {axiom_audit['n_theorems_audited']}/72 Lean 4 theorems verified; 0 sorryAx; 0 custom axioms.")
 
     print("=== [2/5] Extracting & checking canonical matrices, proof witnesses, and phase boundaries ===")
     proc = subprocess.run([str(LEAN_BIN), "summary"], capture_output=True, text=True, check=True)
@@ -266,7 +297,7 @@ def main() -> None:
     print("=== [3/5] Running dual-solver Z3 + cvc5 SMT-LIB 2.6 CEGIS synthesis + 40-AST faithfulness audit ===")
     cegis_res = run_all_cegis()
     print(
-        f"  PASS: {len(cegis_res['queries'])}/7 SMT-LIB 2.6 queries agreed between Z3 & cvc5 "
+        f"  PASS: {len(cegis_res['queries'])}/8 SMT-LIB 2.6 queries agreed between Z3 & cvc5 "
         f"({cegis_res['n_unsat_certificates']} UNSAT, {cegis_res['n_sat_runtime_confirmed_witnesses']} SAT confirmed in Lean 4); "
         f"faithfulness {cegis_res['encoder_faithfulness_audit']['checked']}/{cegis_res['encoder_faithfulness_audit']['checked']} (0 mismatches)."
     )
