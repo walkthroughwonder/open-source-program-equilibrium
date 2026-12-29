@@ -1,6 +1,6 @@
 {
   "lean_axiom_audit": {
-    "n_theorems_audited": 60,
+    "n_theorems_audited": 72,
     "sorry_count": 0,
     "custom_axiom_count": 0,
     "allowed_axioms": [
@@ -250,7 +250,52 @@
         "propext",
         "Classical.choice",
         "Quot.sound"
-      ]
+      ],
+      "OSPE.GasProbe.gasProbe_inner_always_cooperates": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.egfb_halts_at_fuel_3": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.egfb_toC_halts_at_fuel_3": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.egfb_cooperates_against_gasProbe": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.gasProbe_defects_against_egfb": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.egfb_universally_exploited_by_gasProbe": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.egfb_toC_universally_exploited_by_gasProbe": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.proof_carrying_immune_to_gasProbe": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.nplayer_general_d_db_resist_iff": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.nplayer_ceiling_fails_finite_d": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.nplayer_db_payoff_strictly_decreases": [
+        "propext",
+        "Quot.sound"
+      ],
+      "OSPE.GasProbe.nplayer_concrete_n3_witness": []
     }
   },
   "lean_verified_matrices_and_boundaries": {
@@ -1791,6 +1836,38 @@
       ],
       "forged_defectbot_rejected": true,
       "forged_gasbomb_rejected": true
+    },
+    "gas_probe_and_nplayer_v11": {
+      "G": 12,
+      "subFuel": 12,
+      "eff": 9,
+      "egfb_5_8_vs_gasProbe_outcomes": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "egfb_toC_5_8_vs_gasProbe_outcomes": [
+        0,
+        8,
+        0,
+        0
+      ],
+      "fairbot12_vs_gasProbe": [
+        "D",
+        "D"
+      ],
+      "paramlob21_vs_gasProbe": [
+        "D",
+        "D"
+      ],
+      "prudentbot1410_vs_gasProbe": [
+        "D",
+        "D"
+      ],
+      "nplayer_eps_3_4_d2_self_num": 46,
+      "nplayer_eps_3_4_n3_db_num": 43,
+      "nplayer_eps_3_4_n2_db_num": 13
     }
   },
   "invariants": {
@@ -1910,6 +1987,29 @@
           ],
           "confirmed_deadlock_separation": true
         }
+      },
+      {
+        "query": "08_synth_gasprobe_egfb",
+        "smt2_file": "smt/08_synth_gasprobe_egfb.smt2",
+        "defender": "EpsGFB_5_8_f12",
+        "mode": "gas_probe_all_tapes",
+        "z3_verdict": "sat",
+        "cvc5_verdict": "sat",
+        "dual_solver_agree": true,
+        "z3_witness_sexpr": "(burn 5 (ifSim 3 (ret D) (ret D) (ret C)))",
+        "cvc5_witness_sexpr": "(burn 6 (ifSim 3 (ret D) (ret D) (ret C)))",
+        "z3_lean_exec": {
+          "egfb_5_8_cd_tapes": "8/8",
+          "egfb_toC_5_8_cd_tapes": "8/8",
+          "proof_carrying_exploits": "0/3",
+          "confirmed_runtime_separation": true
+        },
+        "cvc5_lean_exec": {
+          "egfb_5_8_cd_tapes": "8/8",
+          "egfb_toC_5_8_cd_tapes": "8/8",
+          "proof_carrying_exploits": "0/3",
+          "confirmed_runtime_separation": true
+        }
       }
     ],
     "encoder_faithfulness_audit": {
@@ -1918,7 +2018,7 @@
     },
     "all_dual_solver_agree": true,
     "n_unsat_certificates": 4,
-    "n_sat_runtime_confirmed_witnesses": 3
+    "n_sat_runtime_confirmed_witnesses": 4
   },
   "differential_fuzzing": {
     "n_cases": 1200,
@@ -1941,7 +2041,7 @@
     }
   },
   "paper_parity": {
-    "cited_theorems_verified": 42,
+    "cited_theorems_verified": 50,
     "proof_witnesses_matched": 5,
     "citations_verified": true,
     "paper_parity_passed": true

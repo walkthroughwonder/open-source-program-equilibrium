@@ -2,8 +2,10 @@ import OSPE.GLModal
 import OSPE.CoreIR
 import OSPE.Soundness
 import OSPE.Oesterheld
+import OSPE.GasProbe
 
--- Zero-trust kernel axiom audit across all 60 main theorems (16 GLModal + 21 Soundness + 23 Oesterheld).
+-- Zero-trust kernel axiom audit across all 72 main theorems
+-- (16 GLModal + 21 Soundness + 23 Oesterheld + 12 GasProbe/N-Player v1.1).
 -- Expected: strictly subset of {propext, Quot.sound, Classical.choice} (ZERO sorryAx, ZERO custom axioms).
 #print axioms OSPE.GLModal.GLFrame.irrefl
 #print axioms OSPE.GLModal.gl_lob_theorem
@@ -65,3 +67,15 @@ import OSPE.Oesterheld
 #print axioms OSPE.Oesterheld.oesterheld_finite_depth_boundary_d2
 #print axioms OSPE.Oesterheld.oesterheld_concrete_critical_depths
 #print axioms OSPE.Oesterheld.oesterheld_prudentbot_compat_boundary
+#print axioms OSPE.GasProbe.gasProbe_inner_always_cooperates
+#print axioms OSPE.GasProbe.egfb_halts_at_fuel_3
+#print axioms OSPE.GasProbe.egfb_toC_halts_at_fuel_3
+#print axioms OSPE.GasProbe.egfb_cooperates_against_gasProbe
+#print axioms OSPE.GasProbe.gasProbe_defects_against_egfb
+#print axioms OSPE.GasProbe.egfb_universally_exploited_by_gasProbe
+#print axioms OSPE.GasProbe.egfb_toC_universally_exploited_by_gasProbe
+#print axioms OSPE.GasProbe.proof_carrying_immune_to_gasProbe
+#print axioms OSPE.GasProbe.nplayer_general_d_db_resist_iff
+#print axioms OSPE.GasProbe.nplayer_ceiling_fails_finite_d
+#print axioms OSPE.GasProbe.nplayer_db_payoff_strictly_decreases
+#print axioms OSPE.GasProbe.nplayer_concrete_n3_witness

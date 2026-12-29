@@ -26,11 +26,11 @@ A standalone, zero-trust formalization of bounded open-source program equilibriu
 ./verify_all.sh
 ```
 This executes five zero-trust gates end-to-end from a clean build (`lake clean && lake build`):
-1. **Lean 4 Kernel Axiom Audit (`OSPE/AxiomAudit.lean`):** Verifies all **60** theorems (`16` `GLModal` + `21` `Soundness` + `23` `Oesterheld`) depend strictly on `{propext, Quot.sound, Classical.choice}` (`0 sorryAx`, `0` custom axioms; all 21 `OSPE/Soundness.lean` theorems are strictly constructive using only `{propext, Quot.sound}`).
-2. **Canonical Matrices, Proof-Carrying Witnesses & Phase Boundaries (`ospe summary`):** Verifies the Barasz et al. (2014) $6\times 6$ $\mathbf{GL}$ matrix, Core IR interaction matrix, concrete serialized `ProofTerm` / `DefProof` S-expression witnesses + forged-proof rejections (`simBot 2`), Critch proof-length/padding sweeps, simulation gas cliffs, and exact symmetric 2-player $(E, E)$ Oesterheld enumerations ($d=2$ at $G=6$ and $d=3$ at $G=9$ over all `512` bitstrings) plus timeout-fallback dichotomy (`CoopBot` & `delayDefect`) and Axelrod $(3,5,1,0)$ counterexample witnesses.
-3. **Dual-Solver SMT-LIB 2.6 CEGIS (`scripts/cegis_smt.py`):** Solves all 7 standalone `QF_LIA` queries (`smt/01_*.smt2`–`07_*.smt2`) with **both `z3` CLI and `cvc5`**, executes every `SAT` witness directly in the compiled Lean 4 binary, and runs a 40-AST SMT encoder faithfulness audit (`0` mismatches).
+1. **Lean 4 Kernel Axiom Audit (`OSPE/AxiomAudit.lean`):** Verifies all **72** theorems (`16` `GLModal` + `21` `Soundness` + `23` `Oesterheld` + `12` `GasProbe`) depend strictly on `{propext, Quot.sound, Classical.choice}` (`0 sorryAx`, `0` custom axioms; all **33** `OSPE/Soundness.lean` + `OSPE/GasProbe.lean` theorems are strictly constructive using only `{propext, Quot.sound}`).
+2. **Canonical Matrices, Proof-Carrying Witnesses & Phase Boundaries (`ospe summary`):** Verifies the Barasz et al. (2014) $6\times 6$ $\mathbf{GL}$ matrix, Core IR interaction matrix, concrete serialized `ProofTerm` / `DefProof` S-expression witnesses + forged-proof rejections (`simBot 2`), Critch proof-length/padding sweeps, simulation gas cliffs, exact symmetric 2-player $(E, E)$ Oesterheld enumerations ($d=2$ at $G=6$ and $d=3$ at $G=9$ over all `512` bitstrings), timeout-fallback dichotomy (`CoopBot` & `delayDefect`), Axelrod $(3,5,1,0)$ counterexample, Universal Gas-Probing Separation (`universalGasProbeBot` vs. `ε-GFB` / proof-carrying agents), and `N=3` scaling witness.
+3. **Dual-Solver SMT-LIB 2.6 CEGIS (`scripts/cegis_smt.py`):** Solves all 8 standalone `QF_LIA` queries (`smt/01_*.smt2`–`08_*.smt2`, including autonomous gas-probing synthesis against `ε-GFB`) with **both `z3` CLI and `cvc5`**, executes every `SAT` witness directly in the compiled Lean 4 binary, and runs a 40-AST SMT encoder faithfulness audit (`0` mismatches).
 4. **Hypothesis Differential Fuzzing (`scripts/diff_fuzz.py`):** Executes 1,200 deterministic randomized Core IR pairs (`20,375` AST nodes across all 11 constructors) through both the compiled Lean 4 binary and the independent Python reference semantics (`0` mismatches, `0` runtime soundness violations).
-5. **Paper Parity Audit:** Verifies 1-to-1 correspondence between `verified_results.json` and `paper/ospe_paper.tex` (all 42 cited Lean theorem names, all emitted `ProofTerm` / `DefProof` S-expressions, CEGIS witnesses, corrected Oesterheld citations, and exact symmetric 2-player metrics).
+5. **Paper Parity Audit:** Verifies 1-to-1 correspondence between `verified_results.json` and `paper/ospe_paper.tex` (all 50 cited Lean theorem names, all emitted `ProofTerm` / `DefProof` S-expressions, CEGIS witnesses including Q8 gas-probing attackers, corrected Oesterheld citations, and exact symmetric 2-player metrics).
 
 ## Repository Layout
 
@@ -53,8 +53,9 @@ open_source_pe/
 │       ├── CoreIR.lean               # 11-constructor Core IR, ProofTerm ASTs, verifyProof/Def
 │       ├── Soundness.lean            # Constructive soundness, completeness, unexploitability (21 thms)
 │       ├── Oesterheld.lean           # Timeout dichotomy, randomized deviations, zero-plateau, DB-resist, eta-Nash (23 thms)
-│       └── AxiomAudit.lean           # `#print axioms` audit across all 60 theorems
-├── smt/                              # 7 standalone QF_LIA SMT-LIB 2.6 CEGIS certificates
+│       ├── GasProbe.lean             # Universal gas-probing separation & N-player scaling (12 constructive thms)
+│       └── AxiomAudit.lean           # `#print axioms` audit across all 72 theorems
+├── smt/                              # 8 standalone QF_LIA SMT-LIB 2.6 CEGIS certificates
 ├── scripts/
 │   ├── verify_all.py                 # 5-gate verification driver + paper-parity check
 │   ├── cegis_smt.py                  # Full-grammar SMT-LIB 2.6 encoder + Z3/cvc5 runner
